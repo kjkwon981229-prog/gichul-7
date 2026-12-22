@@ -173,10 +173,11 @@ const F={
   mk(_,b){const id=S.qs[S.i];S.mk[id]?delete S.mk[id]:S.mk[id]=1;if(!S.exam){S.mk[id]?B[id]=1:delete B[id];save('gc.b',B)}save('gc.s',S);b.setAttribute('aria-pressed',!!S.mk[id])},
   big(_,b){R.big=!R.big;$('.paper').classList.toggle('big',R.big);b.setAttribute('aria-pressed',R.big);inkDraw()},
   quit(){lap();since=0;go('home');say('풀던 자리를 저장했습니다.')},
-  end(){
+  async end(){
     lap();const un=S.qs.filter(q=>!S.picks[q]).length;
     if(S.exam&&un&&!confirm(`답하지 않은 문항이 ${un}개 있습니다. 답안을 낼까요?`))return;
-    const qs=S.exam?S.qs:S.qs.filter(q=>S.done[q]);since=0;
+    since=0;try{await need(S.qs)}catch{return say('문제를 불러오지 못했습니다. 인터넷에 연결한 뒤 다시 눌러 주세요. 답안은 그대로 있습니다.')}
+    if(!S)return;const qs=S.exam?S.qs:S.qs.filter(q=>S.done[q]);
     if(!qs.length){S=null;save('gc.s',S);return go('home')}
     const r=S.exam?qs.map(rec):qs.map(q=>hist(q).at(-1));
     H.push({title:S.title,exam:S.exam?1:0,s:S.s,d:Date.now(),sec:r.reduce((a,x)=>a+x.s,0),qs:r.map(({q,p,ok,s})=>({q,p,ok,s}))});save('gc.h',H);S=null;save('gc.s',S);go('res/'+(H.length-1));
