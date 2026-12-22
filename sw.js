@@ -1,5 +1,5 @@
-const V='12222235',SHELL='shell-'+V;
-self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','app.css?v='+V,'app.js?v='+V,'manifest.webmanifest','icon-192.png'])).then(()=>self.skipWaiting())));
+const V='12222236',SHELL='shell-'+V;
+self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','app.css?v='+V,'app.js?v='+V,'manifest.webmanifest','icon-192.png'])).then(()=>caches.open('data')).then(c=>c.add('data/index.json')).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('shell-')&&x!==SHELL).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const put=(n,r,s)=>{if(s.ok){const c=s.clone();caches.open(n).then(x=>(/\/data\//.test(r.url)?x.delete(r,{ignoreSearch:true}):Promise.resolve()).then(()=>x.put(r,c)))}return s};
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;

@@ -190,7 +190,7 @@ const F={
     const xs=new Set(X.map(x=>x.k));X=[...X,...(j.x||[]).filter(x=>!xs.has(x.k))];const hs=new Set(H.map(h=>h.d));H=[...H,...(j.h||[]).filter(h=>!hs.has(h.d))].sort((x,y)=>x.d-y.d);
     save('gc.a',A);save('gc.b',B);save('gc.x',X);save('gc.h',H);await draw();say(`푼 기록 ${n.length}개를 더했습니다.`)}catch{say('이 앱에서 쓰는 기록 파일이 아닙니다. 파일을 다시 골라 주세요.')}};f.click()},
   async off(){
-    const u=[...IX.papers.map(p=>`data/${p.k}.json?v=${IX.v}`),...IX.q.map(q=>`q/${q.id}.webp`)],N=u.length;let n=0,bad=0;const show=t=>{const o=$('#ofp');if(o)o.textContent=t};
+    const u=['data/index.json',...IX.papers.map(p=>`data/${p.k}.json?v=${IX.v}`),...IX.q.map(q=>`q/${q.id}.webp`)],N=u.length;let n=0,bad=0;const show=t=>{const o=$('#ofp');if(o)o.textContent=t};
     if(navigator.storage?.persist)navigator.storage.persist();
     const w=async()=>{while(u.length){const x=u.shift();try{const r=await fetch(x);if(!r.ok)bad++;else await r.blob()}catch{bad++}if(++n%20===0)show(`${Math.round(n/N*100)}%`)}};
     await Promise.all([...Array(6)].map(w));show(bad?`${bad}개 못 받음`:'받음');say(bad?'일부를 받지 못했습니다. 연결을 확인하고 다시 눌러 주세요.':'모두 받았습니다. 이제 인터넷 없이도 풀 수 있습니다.')},
