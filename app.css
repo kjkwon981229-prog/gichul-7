@@ -42,7 +42,7 @@ table{width:100%;border-collapse:collapse}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center;font-weight:400;font-size:12px;line-height:18px;white-space:nowrap}
 th{color:var(--mute)}
 td:first-child,th:first-child{text-align:left;white-space:normal;min-width:112px}
-td button{min-height:36px;font-size:14px;line-height:20px;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
+td button{min-height:44px;font-size:14px;line-height:20px;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
 .z{color:var(--edge)}
 .scroll{overflow-x:auto;margin:0 -16px;padding:0 16px}
 .top{position:sticky;top:0;background:var(--page);z-index:3;margin:calc(-20px - env(safe-area-inset-top)) -16px 8px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line)}
@@ -90,7 +90,10 @@ td button{min-height:36px;font-size:14px;line-height:20px;text-decoration:underl
 .bar i{display:block;height:100%;background:var(--accent)}
 textarea{width:100%;border:1px solid var(--edge);border-radius:12px;background:var(--page);color:inherit;padding:10px 12px;font:400 16px/24px var(--r);resize:vertical}
 .kp{font:400 12px/18px var(--u);text-align:left;padding:0;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
-.gp{border-top:1px solid var(--line);padding:12px 0}
+.gp{border-top:1px solid var(--line)}
+summary{min-height:44px;cursor:pointer;padding:10px 0}
+.gp{padding:0}
+.gp[open]{padding-bottom:12px}
 .gp .b{font:400 14.5px/22px var(--u)}
 .omr h3{grid-column:1/-1}
 .pr{display:flex;gap:6px;align-items:center;padding:4px 0}
@@ -120,6 +123,7 @@ body:not(.solve){padding-left:88px}
 #nav button{flex:none;width:100%;min-height:64px}
 .pq{display:none}
 .two{display:grid;grid-template-columns:1.3fr 1fr;gap:27px;align-items:start}
+body:not(.solve) .two>div:first-child{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
 .solve .side{position:sticky;top:76px;max-height:calc(100vh - 160px);overflow:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
