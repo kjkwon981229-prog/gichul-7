@@ -187,9 +187,11 @@ const R={
 const BIG=[['100%','크게'],['130%','더 크게'],['165%','원래대로']];R.big=load('gc.big',0);
 const size=()=>{const p=$('.paper');if(p){p.classList.toggle('big',R.big>0);p.firstElementChild.style.width=BIG[R.big][0]}};
 let since=0;
+const put=r=>{H.push({title:S.title,exam:S.exam?1:0,s:S.s,d:Date.now(),sec:r.reduce((a,x)=>a+x.s,0),qs:r.map(({q,p,ok,s})=>({q,p,ok,s}))});save('gc.h',H)}
 function start(title,qs,o={}){
   if(!qs.length)return say('풀 문항이 없습니다.');
-  if(S&&Object.keys(S.picks).length&&!confirm('풀던 묶음이 있습니다. 그만두고 새로 시작할까요?'))return go('s');
+  if(S&&!S.exam&&S.qs.every(q=>S.done[q]))put(S.qs.map(q=>hist(q).at(-1)));
+  else if(S&&Object.keys(S.picks).length&&!confirm('풀던 묶음이 있습니다. 그만두고 새로 시작할까요?'))return go('s');
   S={title,qs,i:0,picks:{},sec:{},mk:{},done:{},...o};save('gc.s',S);go('s');
 }
 function lap(){if(!S||!since)return;const id=S.qs[S.i];if(!S.done[id])S.sec[id]=(S.sec[id]||0)+(Date.now()-since)/1000;since=Date.now();save('gc.s',S)}
@@ -253,7 +255,7 @@ const F={
     if(!S)return;const qs=S.exam?S.qs:S.qs.filter(q=>S.done[q]);
     if(!qs.length){S=null;save('gc.s',S);return go('home')}
     const r=S.exam?qs.map(rec):qs.map(q=>hist(q).at(-1));
-    H.push({title:S.title,exam:S.exam?1:0,s:S.s,d:Date.now(),sec:r.reduce((a,x)=>a+x.s,0),qs:r.map(({q,p,ok,s})=>({q,p,ok,s}))});save('gc.h',H);S=null;save('gc.s',S);go('res/'+(H.length-1));
+    put(r);S=null;save('gc.s',S);go('res/'+(H.length-1));
   },
   tag(a,b){const [id,t]=a.split('|'),x=hist(id).at(-1);x.g=x.g===t?undefined:t;save('gc.a',A);b.parentNode.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.textContent===x.g))},
   async exp(){
