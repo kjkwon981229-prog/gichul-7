@@ -56,7 +56,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 const li=(g,b,s,e='')=>`<button class="li" ${g}><span><b>${b}</b>${s?`<br><span class="s">${s}</span>`:''}</span><span class="e">${e}</span></button>`;
 const out=(d,e)=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)},draft=()=>R.pp&&Object.keys(R.pp.a).length;
 /* 묻는 창. 누른 단추의 번호를 돌려주고 그냥 닫으면 0 */
-const ask=(t,p,...b)=>new Promise(ok=>{const d=document.createElement('dialog');let v=0;d.className='pk ask';d.setAttribute('aria-label',t);d.setAttribute('aria-describedby','askp');d.innerHTML=`<h2>${E(t)}</h2><p id="askp">${E(p)}</p>${b.map((x,i)=>`<button class="b w ${i?'k':'p'}" data-v="${i+1}">${E(x)}</button>`).join('')}`;d.onclick=e=>{const x=e.target.closest('[data-v]');if(x)v=+x.dataset.v;if(x||out(d,e))d.close()};d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal()});
+const ask=(t,p,...b)=>new Promise(ok=>{const d=document.createElement('dialog');let v=0;d.className='pk ask';d.tabIndex=-1;d.setAttribute('aria-label',t);d.setAttribute('aria-describedby','askp');d.innerHTML=`<h2>${E(t)}</h2><p id="askp">${E(p)}</p>${b.map((x,i)=>`<button class="b w ${i?'k':'p'}" data-v="${i+1}">${E(x)}</button>`).join('')}`;d.onclick=e=>{const x=e.target.closest('[data-v]');if(x)v=+x.dataset.v;if(x||out(d,e))d.close()};d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal();d.focus()});
 const doing=()=>{const n=Object.keys(S.picks).length;return `「${S.title}」 ${S.qs.length}문항 가운데 ${n}문항에 답했습니다. ${S.exam?'그만두면 고른 답이 지워집니다.':'그만둬도 채점한 문항은 기록에 남습니다.'}`};
 let sf=load('gc.sf','eon');
 const chips=(f,l,v)=>`<div class="row wrap" style="margin:12px 0">${l.map(([k,t])=>`<button class="c" data-f="${f}" data-a="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
@@ -293,7 +293,7 @@ const F={
   clk(){if(!S||S.rv)return;if(S.exam&&S.lim-total()-(Date.now()-since)/1000<=300)return say('5분 안으로 남으면 시계를 숨기지 않습니다.');set('hc',ST.hc?0:1);solveView.ck();},
   cf(a){const id=S.qs[S.i];S.cf??={};S.cf[id]===+a?delete S.cf[id]:S.cf[id]=+a;save('gc.s',S);V.querySelectorAll('#cf button').forEach(b=>b.setAttribute('aria-pressed',S.cf[id]===+b.dataset.a))},
   del(a){const id=S.qs[S.i],v=+a;if(S.done[id])return;const l=(S.x??={})[id]??=[],on=!l.includes(v);on?l.push(v):l.splice(l.indexOf(v),1);if(on&&S.picks[id]===v)F.pick(v);save('gc.s',S);const b=V.querySelector(`[data-f=pick][data-a="${v}"]`);b.classList.toggle('x',on);b.setAttribute('aria-label',v+'번'+(on?' 지움':''));set('tp',2)},
-  async drop(){if(busy()&&await ask('이 묶음을 그만둘까요?',doing(),'계속 풀기','그만두기')!==2)return;keep();S=null;save('gc.s',S);draw()},
+  async drop(){if(busy()&&await ask('이 묶음을 그만둘까요?',doing(),'계속 풀기','그만두기')!==2)return;keep();S=null;save('gc.s',S);pos[here()]=0;draw()},
   blank(){F.omrx(S.qs.findIndex(q=>!S.picks[q]))},
   rv(){S.rl=S.qs.map((q,i)=>S.mk[q]||!S.picks[q]?i:-1).filter(i=>i>=0);if(!S.rl.length)S.rl=S.qs.map((_,i)=>i);S.first={...S.picks};S.rv=1;S.i=S.rl[0];save('gc.s',S);solveView();scrollTo(0,0)},
   exam(k){const p=IX.papers.find(x=>x.k===k);start(`${yl(p.y)} ${SUB[p.s][0]}`,IX.q.filter(q=>q.p===k).map(q=>q.id),{exam:1,s:p.s,lim:SUB[p.s][2]*60})},

@@ -35,6 +35,7 @@ button{border:0;background:none;padding:0;-webkit-tap-highlight-color:transparen
 .li b{font:700 16px/24px var(--r)}
 .li::after{content:"";flex:none;width:7px;height:7px;margin-right:2px;border:solid var(--edge);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .li .e:empty{display:none}
+.li .s{display:inline-block}
 .box:has(>.li:first-child){padding-top:6px}
 .box:has(>.li:last-child){padding-bottom:6px}
 .box>p:last-child{margin-bottom:0}
@@ -183,7 +184,8 @@ dialog.pk>.row{position:sticky;top:-4px;background:var(--page);z-index:1;padding
 .ask.pk{padding:20px 20px calc(16px + env(safe-area-inset-bottom));max-width:560px}
 .ask h2{margin:0 0 8px}
 .ask .b{margin-top:8px}
-.ask .k{background:var(--surface)}
+.ask .k{background:var(--page)}
+.ask.pk{background:var(--surface);outline:0;box-shadow:0 0 0 1px var(--line)}
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:899px){.solve .paper{margin:0 -10px;padding:4px}}
 @media(min-width:900px){
