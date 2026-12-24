@@ -56,7 +56,8 @@ td button{min-height:44px;font-size:15px;line-height:20px;text-decoration:underl
 .ib[aria-pressed=true]{color:var(--accent)}
 .ib[aria-pressed=true]:not(.kp){background:var(--notice);color:var(--nink);border-radius:12px;box-shadow:inset 0 0 0 1px currentColor}
 main>.ib:first-child{margin-left:-6px}
-#st{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--page);z-index:4}
+#st{position:fixed;inset:0 0 auto;height:calc(12px + env(safe-area-inset-top));background:var(--page);z-index:4}
+.solve #st{display:none}
 .b:active:not(:disabled),.c:active,.li:active,.ib:active,.picks button:active,.cf button:active,.omr button:active,.gd button:active,.pr button:active,#nav button:active{opacity:.6}
 .paper{position:relative;background:var(--surface);border-radius:16px;padding:6px;overflow:hidden}
 .paper .in{position:relative}
