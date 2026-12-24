@@ -82,6 +82,10 @@ main>.ib:first-child{margin-left:-6px}
 .pq+.gx{flex:2}
 .ar{font:500 24px/26px var(--h)}
 .ar:disabled{opacity:.3}
+.nb{flex:none;gap:0;white-space:nowrap}
+.row>h1{flex:1;min-width:0}
+.row:has(>.nb)>h1{font-size:21px;line-height:28px}
+.box tr:last-child td{border-bottom:0;padding-bottom:0}
 .picks button{flex:1;min-height:48px;border-radius:14px;background:var(--page);text-align:center;font:500 18px/24px var(--h)}
 .picks button[aria-pressed=true]{background:var(--ink);color:var(--page)}
 .ox{font:400 18px/34px var(--r)}
