@@ -1,4 +1,4 @@
-const V='12260808',SHELL='shell-'+V;
+const V='12260814',SHELL='shell-'+V;
 /* 브라우저가 10분 동안 들고 있는 옛 파일을 쓰지 않고 서버에 물어봄 */
 const fresh=l=>l.map(u=>new Request(u,{cache:'no-cache'}));
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(fresh(['./','app.css?v='+V,'app.js?v='+V,'manifest.webmanifest','icon-192.png']))).then(()=>caches.open('data')).then(c=>c.addAll(fresh(['data/index.json','data/link.json']))).then(()=>self.skipWaiting())));

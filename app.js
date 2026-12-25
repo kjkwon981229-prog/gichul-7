@@ -293,6 +293,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){lap();sinc
 addEventListener('pagehide',()=>{lap();since=0});
 const total=()=>Object.values(S.sec).reduce((a,b)=>a+b,0);
 const step=d=>{let i=S.i+d;if(S.rv)while(i>=0&&i<S.qs.length&&!S.rl.includes(i))i+=d;return i>=0&&i<S.qs.length?i:-1};
+const PICK_HINT='답 번호를 길게 누르면 그 선지를 지웁니다.';
 function solveView(){
   const id=S.qs[S.i],q=full(id),d=S.done[id],n=SUB[Q[id].s][1],del=S.x?.[id]||[];since=Date.now();awake(1);
   const nx=step(1)>=0,ar=(d,t,l,on)=>`<button class="ib ar" data-f="mv" data-a="${d}" aria-label="${l}" ${on?'':'disabled'}>${t}</button>`;
@@ -303,7 +304,7 @@ function solveView(){
   ${S.exam||d?(nx?'<button class="b p gx" data-f="mv" data-a="1">다음</button>':`<button class="b p gx" data-f="${S.rv?'fin':'end'}">${S.rv?'채점하기':S.exam?'답안 내기':'끝내기'}</button>`):`<button class="b p gx" data-f="mark" ${S.picks[id]?'':'disabled'}>채점</button>`}</div></div>`;
   size();ink();clearInterval(tick);
   const ck=()=>{const e=$('#ck');if(!e||!S)return clearInterval(tick);if(S.rv){e.textContent='다시 보기';return}const t=total()+(since&&!S.done[S.qs[S.i]]?(Date.now()-since)/1000:0),l=S.exam?S.lim-t:t;const hd=ST.hc&&!(S.exam&&l<=300),b=$('#pc');e.textContent=hd?'시계 보기':l<0?'+'+mm(-l):mm(l);e.setAttribute('aria-label',hd?'시계 보기':`${S.exam?'남은':'걸린'} 시간 ${e.textContent}. 누르면 숨깁니다`);if(b){const g=Math.min(1,t/S.lim),v=Object.keys(S.picks).length/S.qs.length;b.firstElementChild.style.width=v*100+'%';b.lastElementChild.style.left=g*100+'%';b.classList.toggle('lt',(g-v)*S.qs.length>=2)}if(S.exam&&l<=300&&l>0&&S.lim>900&&!S.w5){S.w5=1;say('5분 남았습니다.')}if(S.exam&&!nx)$('#un').textContent=` · 빈 답 ${S.qs.length-Object.keys(S.picks).length}개`;if(S.exam&&l<0&&!S.over){S.over=1;say('시간이 다 됐습니다. 이어서 풀면 넘긴 시간까지 잽니다.')}};
-  solveView.ck=ck;ck();tick=setInterval(ck,1000);if(!d&&(ST.tp||0)<2){set('tp',(ST.tp||0)+1);say('답 번호를 길게 누르면 그 선지를 지웁니다.')}
+  solveView.ck=ck;ck();tick=setInterval(ck,1000);if(!d&&(ST.tp||0)<2){set('tp',(ST.tp||0)+1);say(PICK_HINT)}
   if(S.i+1<S.qs.length)new Image().src=`q/${S.qs[S.i+1]}.webp`;
 }
 const set=(k,v)=>{ST[k]=v;save('gc.t',ST)};
@@ -365,7 +366,7 @@ const F={
   one(a){start(head(a),[a])},
   bm(a){B[a]?delete B[a]:B[a]=1;save('gc.b',B);draw()},
   pick(a){const id=S.qs[S.i],v=+a;if(S.cf)delete S.cf[id];if(S.picks[id]===v)delete S.picks[id];else{if(S.x?.[id]?.includes(v))F.del(v);S.picks[id]=v;if(!S.rv)(S.fp??={})[id]??=v}save('gc.s',S);const cf=$('#cf');if(cf){cf.hidden=!S.picks[id];cf.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false))}V.querySelectorAll('.picks button').forEach(b=>b.setAttribute('aria-pressed',S.picks[id]===+b.dataset.a));if($('#un')?.textContent)$('#un').textContent=` · 빈 답 ${S.qs.length-Object.keys(S.picks).length}개`;const m=$('[data-f=mark]');if(m)m.disabled=!S.picks[id]},
-  mark(){lap();const id=S.qs[S.i];rec(id);S.done[id]=1;save('gc.s',S);solveView();if(innerWidth<900)scrollTo({top:$('.side').getBoundingClientRect().top+scrollY-64,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
+  mark(){if($('#say').textContent===PICK_HINT)$('#say').classList.remove('on');lap();const id=S.qs[S.i];rec(id);S.done[id]=1;save('gc.s',S);solveView();if(innerWidth<900)scrollTo({top:$('.side').getBoundingClientRect().top+scrollY-64,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
   mv(a){const i=step(+a);if(i<0)return;lap();S.i=i;save('gc.s',S);solveView();scrollTo(0,0)},
   omr(){omrView();scrollTo(0,0)},
   omrx(a){S.i=+a;save('gc.s',S);solveView();scrollTo(0,0)},
