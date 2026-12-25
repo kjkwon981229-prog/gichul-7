@@ -15,7 +15,7 @@ const stale=()=>{const k=load('gc.bk',{d:0,n:0});return A.length-k.n>=30&&Date.n
 function say(t){const e=$('#say');e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),2600)}
 async function paper(k){if(!P[k]){const r=await fetch(`data/${k}.json?v=${IX.v}`);if(!r.ok)throw Error(k);P[k]=await r.json()}return P[k]}
 const pk=id=>id.slice(0,id.lastIndexOf('-')),full=id=>P[pk(id)]?.find(q=>q.id===id);
-const need=ids=>Promise.all([...new Set(ids.map(pk))].map(paper));
+let LW=null;const lawp=ids=>LW||ids.every(i=>psat(i.split('-')[1]))?0:fetch(`data/law.json?v=${IX.v}`).then(r=>r.json()).then(j=>LW=j).catch(()=>0),need=ids=>Promise.all([lawp(ids),...[...new Set(ids.map(pk))].map(paper)]);
 /* 기다리는 사이 다른 화면으로 갔으면 그리지 않음 */
 let dn=0;const STALE={},needv=async ids=>{const n=dn;await need(ids);if(n!==dn)throw STALE};
 const last=()=>{const m={};for(const a of A)m[a.q]=a;return m};
@@ -74,14 +74,28 @@ const law=b=>E(b)
   .replace(/(?:「([^」]+)」|([가-힣·]+(?:법|법률|시행령|시행규칙)))\s*(제\d+조(?:의\d+)?)/g,(m,a,d,c)=>lk(`법령/${encodeURIComponent((a||d).replace(/\s/g,''))}/${encodeURIComponent(c)}`,m))
   .replace(/(^|[\s,(·])(\d{2,4}헌[가-힣]\d+)/g,(m,p,n)=>p+lk(`헌재결정례/(${encodeURIComponent(n)})`,n))
   .replace(/(^|[\s,(·])(\d{2,4}(?:두|누|다|도|추|무|마|그|므|카|재다|재두)\d{2,})/g,(m,p,n)=>p+lk(`판례/(${encodeURIComponent(n)})`,n));
+/* 근거 줄이 있는 자리를 문제 그림에서 잘라 보여 줌. 자리는 그림 크기에 대한 백분율 */
+const clip=(q,e)=>{
+  if(!e.b.length)return `<p class="q">${e.k?`표에서 볼 곳: ${E(e.q)}`:`“${E(e.q)}”`}</p>`;
+  const m=Q[q.id],r=m.w/m.h,P=1.3*r,Y=e.b.map(b=>b[1]),far=e.k&&(Math.max(...Y)-Math.min(...Y))/r>62,R0=e.b.slice(0,e.k),B=far?e.b.filter((b,i)=>i<e.k||R0.some(z=>Math.abs(b[1]-z[1])<z[3])):e.b,y0=Math.max(0,Math.min(...B.map(b=>b[1]))-P),y1=Math.min(100,Math.max(...B.map(b=>b[1]+b[3]))+P),h=y1-y0;
+  return `<div class="paper clip" role="img" aria-label="${e.k?'표에서 볼 곳':'지문'}: ${E(e.q)}"><div class="in" style="aspect-ratio:${(m.w/(m.h*h/100)).toFixed(3)}"><img src="q/${q.id}.webp" alt="" loading="lazy" style="top:${(-y0/h*100).toFixed(2)}%">${B.map((b,i)=>`<i class="${i<e.k?'r':''}" style="left:${b[0]-.6}%;width:${b[2]+1.2}%;top:${((b[1]-y0)/h*100).toFixed(2)}%;height:${(b[3]/h*100).toFixed(2)}%"></i>`).join('')}</div></div>`};
+const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${o.e.every(e=>e.k)?'표에서':'지문에서'} 근거 보기</summary>${o.e.map(e=>clip(q,e)).join('')}</details>`:'';
+/* 조문 원문. 해설이 짚은 항은 색을 칠하고 긴 조문은 그 항만 보임 */
+const statute=b=>{const l=LW?.b[b];if(!l)return'';return `<details class="ev"><summary>조문 보기</summary>${l.map(([k,h])=>{const a=LW.a[k],[n]=k.split('|'),T=a.t,hn=t=>{const c=t.codePointAt(0);return c>=9312&&c<=9331?c-9311:0};let cur=0;const L=T.slice(1).map(t=>{const x=hn(t);if(x)cur=x;return{t,h:cur}}),on=x=>h.includes(x.h)&&x.h,long=T.join('').length>900&&h.length&&L.some(on);return `<div class="lw"><b>${E(n)} ${E(T[0])}</b>${(long?L.filter(on):L).map(x=>`<p${on(x)&&!long?' class="on"':''}>${E(x.t)}</p>`).join('')}<p class="s">${a.d.slice(0,4)}. ${+a.d.slice(4,6)}. ${+a.d.slice(6)}. 시행 조문${long?` 가운데 제${h.join('·')}항`:''}</p></div>`}).join('')}</details>`};
+/* 4,472 같은 수가 줄 끝에서 쪼개지지 않게 묶음 */
+const FN=s=>E(s).replace(/\d[\d,.]*[\d%]/g,'<span class="n">$&</span>');
 function expl(q){
   const h=hist(q.id),a=h.at(-1),bogi=!/^[①-⑤]/.test(q.opts[0]?.o||'①'),m=Q[q.id],bs=[...new Set(q.opts.map(o=>o.b||''))],one=q.opts.length>1&&bs.length===1&&bs[0],pk=a?.p?CN[a.p-1]:'',ac=q.ans?CN[q.ans-1]:'';
+  /* 틀렸으면 고른 답과 정답을 가르는 선지를 맨 앞에 놓음 */
+  const g=a?.p&&q.cb?.[a.p-1],w=g&&q.ans?q.cb[q.ans-1]:'',df=w?[...new Set(g+w)].filter(x=>g.includes(x)!==w.includes(x)):[],hot=o=>bogi?df.includes(o.o):o.o===pk||o.o===ac,os=a&&!a.ok?[...q.opts].sort((x,y)=>hot(y)-hot(x)||(y.o===pk)-(x.o===pk)):q.opts;
+  const cut=a&&!a.ok&&df.length?`<p>고른 ${pk} ${[...g].join(' ')}과 정답 ${ac} ${[...w].join(' ')}은 <b>${df.join(' ')}</b>에서 갈립니다.</p>`:'';
   return `<div class="ans">${a?`<div class="vd ${a.ok?'good':'bad'}"><b>${a.ok?'맞혔습니다':'틀렸습니다'}</b><span>${a.ok?'':pk?`고른 답 <b>${pk}</b>`:'답 안 함'} 공식 정답 <b>${ac||'없음(모두 정답 처리)'}</b></span></div>${a.s?`<p class="s">걸린 시간 ${mm(a.s)} · 시험 기준 ${mm(pace(q.id))}</p>`:''}${sure(a)?'<p class="note">확실하다고 고른 답이 틀렸습니다. 이런 문항은 풀이를 본 뒤에도 다시 틀리기 쉬워 하루 뒤와 이레 뒤와 3주 뒤에 나옵니다.</p>':a.ok&&a.h&&a.c?`<p class="s">${a.c===1?'찍어서':'애매한데'} 맞힌 문항이라 다시 볼 문항에 넣었습니다.</p>`:''}`:`<p>공식 정답은 <b>${ac||'없음(모두 정답 처리)'}</b>입니다.</p>`}
   ${h.length>1?`<p class="s">지금까지 ${h.length}번 풀었습니다. ${h.map(x=>`${new Date(x.d).getMonth()+1}/${new Date(x.d).getDate()} ${x.p?CN[x.p-1]:'답 안 함'} ${x.ok?'맞힘':'틀림'}`).join(' · ')}</p>`:''}
-  <h3>풀이</h3><p>${E(q.why)}</p>${q.key?`<p class="note">${E(q.key)}</p>`:''}${q.chg?`<p class="note"><b>지금 법과 다른 점</b><br>${E(q.chg)}</p>`:''}
-  <h3>${bogi?'보기':'선지'}마다 따져 보기</h3><ul class="os">${q.opts.map(o=>`<li${o.o===pk&&!a.ok?' class="my"':''}><b>${E(o.o)}</b> ${q.vals?'':`<span class="${o.c?'good':'bad'}">${o.c?'맞는':'틀린'} ${bogi?'보기':'선지'}</span> `}${o.o===pk?'<span class="tag">고른 답</span> ':''}${o.o===ac?'<span class="tag">정답</span> ':''}${o.t?`<span class="ot">${E(o.t)}</span>`:''}${E(o.w)}${o.r?` <span class="tag">${E(o.r)}</span>`:''}${o.b&&!one?`<br><span class="s">${law(o.b)}</span>`:''}${o.t?`<br><button class="ib kp" data-f="opt" data-a="${q.id}/${o.o}" aria-pressed="${!!O[q.id+'/'+o.o]}">${O[q.id+'/'+o.o]?'모아 둔 선지':'이 선지 모아 두기'}</button>`:''}</li>`).join('')}</ul>${one?`<p class="s">근거: ${law(one)}</p>`:''}
-  <h3>푸는 순서</h3><ol>${q.steps.map(s=>`<li>${E(s)}</li>`).join('')}</ol>
-  ${q.ev?.length?`<h3>지문 근거</h3>${q.ev.map(x=>`<p>“${E(x)}”</p>`).join('')}`:''}${q.sink?`<p class="s">시간이 새는 곳: ${E(q.sink)}</p>`:''}
+  <h3>풀이</h3><p>${FN(q.why)}</p>${q.key?`<p class="note">${FN(q.key)}</p>`:''}${q.chg?`<p class="note"><b>지금 법과 다른 점</b><br>${FN(q.chg)}</p>`:''}${q.tip?`<p class="note"><b>다음에 이런 문항을 만나면</b><br>${FN(q.tip.replace(/[^.?!]$/,'$&.'))}</p>`:''}
+  ${q.tb?`<h3>${FN(q.tb.cap)}</h3><div class="scroll"><table class="xt"><tr>${q.tb.head.map(x=>`<th>${FN(x)}</th>`).join('')}</tr>${q.tb.rows.map(r=>`<tr>${r.map(x=>`<td${x.length>13?' class="l"':''}>${FN(x)}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
+  <h3>${bogi?'보기':'선지'}마다 따져 보기</h3>${cut}<ul class="os">${os.map(o=>`<li${hot(o)&&a&&!a.ok?' class="my"':''}><b>${FN(o.o)}</b> ${q.vals?'':`<span class="${o.c?'good':'bad'}">${o.c?'맞는':'틀린'} ${bogi?'보기':'선지'}</span> `}${o.o===pk?'<span class="tag">고른 답</span> ':''}${o.o===ac?'<span class="tag">정답</span> ':''}${o.t?`<span class="ot">${FN(o.t)}</span>`:''}${FN(o.w)}${o.r?` <span class="tag">${FN(o.r)}</span>`:''}${o.b&&!one?`<br><span class="s">${law(o.b)}</span>${statute(o.b)}`:''}${evs(q,o,hot(o)&&a&&!a.ok)}${o.t?`<br><button class="ib kp" data-f="opt" data-a="${q.id}/${o.o}" aria-pressed="${!!O[q.id+'/'+o.o]}">${O[q.id+'/'+o.o]?'모아 둔 선지':'이 선지 모아 두기'}</button>`:''}</li>`).join('')}</ul>${one?`<p class="s">근거: ${law(one)}</p>${statute(one)}`:''}
+  <h3>푸는 순서</h3><ol>${q.steps.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>${q.quick?`<h3>셈을 줄이는 길</h3><ol>${q.quick.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>`:''}
+  ${q.ev?.length&&!q.opts.some(o=>o.e)?`<h3>지문 근거</h3>${q.ev.map(x=>`<p>“${FN(x)}”</p>`).join('')}`:''}${q.sink?`<p class="s">시간이 새는 곳: ${FN(q.sink)}</p>`:''}
   ${a?.ok?`<button class="c" data-f="hz" data-a="${q.id}" aria-pressed="${!!a.h}">맞혔지만 헷갈렸음</button>`:''}${a&&!a.ok?`<h3>왜 틀렸나요</h3><div class="row wrap" style="margin-bottom:12px">${TAGS.map(t=>`<button class="c" data-f="tag" data-a="${q.id}|${t}" aria-pressed="${a.g===t}">${t}</button>`).join('')}</div>`:''}
   ${same(q)}
   <h3>내 메모</h3><textarea data-n="${q.id}" rows="2" aria-label="내 메모" placeholder="다음에 볼 말을 적어 두세요">${E(N[q.id])}</textarea>
@@ -189,7 +203,7 @@ const R={
     ${nt.length?`<h2>내 메모</h2><div class="box">${nt.map(k=>li(`data-go="q/${k}"`,E(N[k]),`${head(k)} · ${E(Q[k].t)}`)).join('')}</div>`:''}
     ${ys.length?`<h2>풀이가 이상하다고 표시한 문항</h2><div class="box">${ys.map(k=>li(`data-go="q/${k}"`,E(Q[k].t),head(k))).join('')}${li('data-f="ycopy"','목록 복사하기','AI에게 붙여 넣어 다시 확인시킬 수 있습니다')}</div>`:''}
     <h2>푼 묶음</h2>${H.length?`<div class="box">${H.map((h,i)=>li(`data-go="res/${i}"`,E(h.title),new Date(h.d).toLocaleDateString('ko-KR'),`${h.qs.filter(x=>x.ok).length} / ${h.qs.length}${h.sec?`<br>${mm(h.sec)}`:''}`)).reverse().join('')}</div>`:'<p class="s">한 묶음을 끝까지 풀면 여기에 쌓입니다.</p>'}
-    <h2>옮기기와 저장</h2><div class="box">${li('data-f="exp"','기록 내보내기','파일로 저장합니다. 드라이브에 두면 기기를 바꿔도 이어 갑니다')}${li('data-f="imp"','기록 가져오기','내보낸 파일을 지금 기록에 더합니다')}${li('data-f="off"','인터넷 없이 풀게 저장하기',`문항을 기기에 받습니다. 7급은 약 ${IX.mb}MB입니다`,'<span id="ofp"></span>')}</div><input type="file" id="fi" accept="application/json,.json" hidden><p class="s">정답은 인사혁신처 공식 정답표입니다. 풀이와 유형 분류는 AI가 만들고 공식 정답과 맞춰 보았습니다.</p>`;
+    <h2>옮기기와 저장</h2><div class="box">${li('data-f="exp"','기록 내보내기','파일로 저장합니다. 드라이브에 두면 기기를 바꿔도 이어 갑니다')}${li('data-f="imp"','기록 가져오기','내보낸 파일을 지금 기록에 더합니다')}</div><input type="file" id="fi" accept="application/json,.json" hidden><p class="s">정답은 인사혁신처 공식 정답표입니다. 풀이와 유형 분류는 AI가 만들고 공식 정답과 맞춰 보았습니다.</p>`;
   },
   tag(t){
     const l=A.filter(a=>a.g===t&&Q[a.q]).reverse(),u=[...new Set(l.map(a=>a.q))],L=last();
@@ -348,11 +362,6 @@ const F={
     const n=j.a.filter(a=>Q[a.q]&&!k.has(a.q+a.d));A=[...A,...n].sort((x,y)=>x.d-y.d);Object.assign(B,j.b||{});N={...j.n,...N};O={...j.o,...O};Y={...j.y,...Y};if(j.t&&typeof j.t==='object'){ST={...j.t,...ST};save('gc.t',ST);look()}save('gc.n',N);save('gc.o',O);save('gc.y',Y);
     const xs=new Set(X.map(x=>x.k));X=[...X,...(j.x||[]).filter(x=>!xs.has(x.k))];if(j.i){const d=await db;if(d)for(const [k,v] of Object.entries(j.i))if(Q[k]&&Array.isArray(v)&&!(await inkGet(k)).length)d.transaction('ink','readwrite').objectStore('ink').put(v,k);iid=null}const hs=new Set(H.map(h=>h.d));H=[...H,...(j.h||[]).filter(h=>!hs.has(h.d))].sort((x,y)=>x.d-y.d);
     save('gc.a',A);save('gc.b',B);save('gc.x',X);save('gc.h',H);await draw();say(`푼 기록 ${n.length}개를 더했습니다.`)}catch{say('이 앱에서 쓰는 기록 파일이 아닙니다. 파일을 다시 골라 주세요.')}};f.click()},
-  async off(){
-    let v=2;if(IX.papers.some(p=>mg(p.y)))v=await ask('어디까지 저장할까요?',`7급만은 약 ${IX.mb}MB이고 민간경력자까지는 약 ${IX.mb+IX.mbm}MB입니다.`,'7급만','민간경력자까지');if(!v)return;const ok=y=>v===2||!mg(y),u=['data/index.json','data/link.json',...IX.papers.filter(p=>ok(p.y)).map(p=>`data/${p.k}.json?v=${IX.v}`),...IX.q.filter(q=>ok(q.y)).map(q=>`q/${q.id}.webp`)],N=u.length;let n=0,bad=0;const show=t=>{const o=$('#ofp');if(o)o.textContent=t};
-    if(navigator.storage?.persist)navigator.storage.persist();
-    const w=async()=>{while(u.length){const x=u.shift();try{const r=await fetch(x);if(!r.ok)bad++;else await r.blob()}catch{bad++}if(++n%20===0)show(`${Math.round(n/N*100)}%`)}};
-    await Promise.all([...Array(6)].map(w));show(bad?`${bad}개 못 받음`:'받음');say(bad?'일부를 받지 못했습니다. 연결을 확인하고 다시 눌러 주세요.':v===1&&IX.mbm?'7급 문항을 모두 받았습니다. 이제 인터넷 없이도 풀 수 있습니다.':'모두 받았습니다. 이제 인터넷 없이도 풀 수 있습니다.')},
   pen(_,b){const p=$('.paper'),on=!p.classList.contains('ink');p.classList.toggle('ink',on);b.setAttribute('aria-pressed',on);$('#pt').innerHTML=on?`<div class="row wrap" style="margin-bottom:8px">${[['p','펜'],['h','형광펜'],['e','지우개'],['u','되돌리기'],['c','모두 지우기']].map(([k,t])=>`<button class="c" data-f="tool" data-a="${k}" aria-pressed="${k===(R.tool||'p')}">${t}</button>`).join('')}</div>`:''},
   tool(a){if(a==='u'||a==='c'){a==='u'?inks.pop():inks=[];inkSave();inkDraw()}else{R.tool=a;V.querySelectorAll('[data-f=tool]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.a===a))}}
 };

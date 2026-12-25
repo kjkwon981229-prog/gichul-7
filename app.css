@@ -205,3 +205,22 @@ body:not(.solve) .two>div:first-child{position:sticky;top:20px;max-height:calc(1
 .solve .side{position:sticky;top:76px;max-height:calc(100vh - 160px);overflow:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 해설 속 근거 조각과 조문 */
+.ev{margin:4px 0 0}
+.ev summary{font:400 14px/20px var(--u);color:var(--accent);padding:12px 0;min-height:44px;cursor:pointer}
+.clip{border-radius:10px;padding:4px;margin:0 0 8px}
+.solve .clip{margin:0 0 8px}
+.clip .in{overflow:hidden;width:100%}
+.clip img{position:absolute;left:0}
+.clip i{position:absolute;background:#e58fa5;opacity:.38;mix-blend-mode:multiply;border-radius:3px}
+.clip i.r{opacity:.2}
+.ans .q{margin:0 0 8px;padding-left:10px;border-left:2px solid var(--line)}
+.lw{font:400 15px/1.75 var(--r);border-left:2px solid var(--line);padding-left:10px;margin:0 0 12px}
+.lw p{margin:4px 0}
+.lw .on{background:var(--notice);border-radius:6px;padding:2px 6px;margin:4px -6px}
+.xt{width:auto;min-width:min(100%,280px);font:400 14px/20px var(--u);word-break:keep-all}
+.ans .n{white-space:nowrap}
+.xt th,.xt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;min-width:0}
+.xt th{color:var(--mute);font-weight:400;background:var(--page)}
+.xt td.l{white-space:normal;min-width:9.5em}
+.xt td:first-child:not(.l),.xt th:first-child{white-space:nowrap}
