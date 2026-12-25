@@ -13,9 +13,20 @@ async function bak(){const d=await db;if(d&&(A.length||X.length||Object.keys(N).
 async function restore(){if(A.length||H.length||X.length)return;const j=await inkGet('_bak');if(!j.a)return;A=j.a;B=j.b;X=j.x;H=j.h;N=j.n;O=j.o;Y=j.y;ST=j.t||ST;look();for(const [k,v] of Object.entries({a:A,b:B,x:X,h:H,n:N,o:O,y:Y,t:ST}))save('gc.'+k,v);if(A.length)say('지워진 기록을 기기 안 사본에서 되살렸습니다.')}
 const stale=()=>{const k=load('gc.bk',{d:0,n:0});return A.length-k.n>=30&&Date.now()-k.d>7*DAY};
 function say(t){const e=$('#say');e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),2600)}
-async function paper(k){if(!P[k]){const r=await fetch(`data/${k}.json?v=${IX.v}`);if(!r.ok)throw Error(k);P[k]=await r.json()}return P[k]}
+// 첫 실행에서는 서비스 워커가 준비되기 전에 해설을 받을 수 있다.
+async function material(url){
+  const first='serviceWorker' in navigator&&!navigator.serviceWorker.controller;
+  const r=await fetch(url);
+  if(!r.ok)throw Error(url);
+  if(first&&'caches' in window){
+    const copy=r.clone();
+    caches.open('data').then(c=>c.put(url,copy)).catch(()=>{});
+  }
+  return r.json();
+}
+async function paper(k){if(!P[k])P[k]=await material(`data/${k}.json?v=${IX.v}`);return P[k]}
 const pk=id=>id.slice(0,id.lastIndexOf('-')),full=id=>P[pk(id)]?.find(q=>q.id===id);
-let LW=null;const lawp=ids=>LW||ids.every(i=>psat(i.split('-')[1]))?0:fetch(`data/law.json?v=${IX.v}`).then(r=>r.json()).then(j=>LW=j).catch(()=>0),need=ids=>Promise.all([lawp(ids),...[...new Set(ids.map(pk))].map(paper)]);
+let LW=null;const lawp=ids=>LW||ids.every(i=>psat(i.split('-')[1]))?0:material(`data/law.json?v=${IX.v}`).then(j=>LW=j).catch(()=>0),need=ids=>Promise.all([lawp(ids),...[...new Set(ids.map(pk))].map(paper)]);
 /* 기다리는 사이 다른 화면으로 갔으면 그리지 않음 */
 let dn=0;const STALE={},needv=async ids=>{const n=dn;await need(ids);if(n!==dn)throw STALE};
 const last=()=>{const m={};for(const a of A)m[a.q]=a;return m};
@@ -77,9 +88,17 @@ const law=b=>E(b)
 /* 근거 줄이 있는 자리를 문제 그림에서 잘라 보여 줌. 자리는 그림 크기에 대한 백분율 */
 const clip=(q,e)=>{
   if(!e.b.length)return `<p class="q">${e.k?`표에서 볼 곳: ${E(e.q)}`:`“${E(e.q)}”`}</p>`;
-  const m=Q[q.id],r=m.w/m.h,P=1.3*r,Y=e.b.map(b=>b[1]),far=e.k&&(Math.max(...Y)-Math.min(...Y))/r>62,R0=e.b.slice(0,e.k),B=far?e.b.filter((b,i)=>i<e.k||R0.some(z=>Math.abs(b[1]-z[1])<z[3])):e.b,y0=Math.max(0,Math.min(...B.map(b=>b[1]))-P),y1=Math.min(100,Math.max(...B.map(b=>b[1]+b[3]))+P),h=y1-y0;
-  return `<div class="paper clip" role="img" aria-label="${e.k?'표에서 볼 곳':'지문'}: ${E(e.q)}"><div class="in" style="aspect-ratio:${(m.w/(m.h*h/100)).toFixed(3)}"><img src="q/${q.id}.webp" alt="" loading="lazy" style="top:${(-y0/h*100).toFixed(2)}%">${B.map((b,i)=>`<i class="${i<e.k?'r':''}" style="left:${b[0]-.6}%;width:${b[2]+1.2}%;top:${((b[1]-y0)/h*100).toFixed(2)}%;height:${(b[3]/h*100).toFixed(2)}%"></i>`).join('')}</div></div>`};
-const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${o.e.every(e=>e.k)?'표에서':'지문에서'} 근거 보기</summary>${o.e.map(e=>clip(q,e)).join('')}</details>`:'';
+  // 표는 머리글과 비교할 행을 함께 남긴다. span은 원본 그림에서 잰 위아래 위치다.
+  const m=Q[q.id],B=e.b,pad=1.3*m.w/m.h;
+  const y0=e.span?100*e.span[0]/m.h:Math.max(0,Math.min(...B.map(b=>b[1]))-pad);
+  const y1=e.span?100*e.span[1]/m.h:Math.min(100,Math.max(...B.map(b=>b[1]+b[3]))+pad),h=y1-y0;
+  const marks=B.map(([x,y,w,t],i)=>`<i class="${!e.span&&i<e.k?'r':''}" style="left:${x-.6}%;width:${w+1.2}%;top:${(y-y0)*100/h}%;height:${t*100/h}%"></i>`).join('');
+  const label=e.k?'표와 그림':'지문';
+  return `<div class="evidence">${e.k?`<p class="q">${FN(e.q)}</p>`:''}
+    <button type="button" class="zoom" data-f="zoom" aria-expanded="false">크게 보기</button>
+    <div class="paper clip" role="img" aria-label="${label}: ${E(e.q)}"><div class="in" style="aspect-ratio:${m.w}/${m.h*h/100}"><img src="q/${q.id}.webp" alt="" loading="lazy" style="top:${-y0*100/h}%">${marks}</div></div></div>`;
+};
+const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${o.e.some(e=>e.k)?'자료에서':'지문에서'} 근거 보기</summary>${o.e.map(e=>clip(q,e)).join('')}</details>`:'';
 /* 조문 원문. 해설이 짚은 항은 색을 칠하고 긴 조문은 그 항만 보임 */
 const statute=b=>{const l=LW?.b[b];if(!l)return'';return `<details class="ev"><summary>조문 보기</summary>${l.map(([k,h])=>{const a=LW.a[k],[n]=k.split('|'),T=a.t,hn=t=>{const c=t.codePointAt(0);return c>=9312&&c<=9331?c-9311:0};let cur=0;const L=T.slice(1).map(t=>{const x=hn(t);if(x)cur=x;return{t,h:cur}}),on=x=>h.includes(x.h)&&x.h,long=T.join('').length>900&&h.length&&L.some(on);return `<div class="lw"><b>${E(n)} ${E(T[0])}</b>${(long?L.filter(on):L).map(x=>`<p${on(x)&&!long?' class="on"':''}>${E(x.t)}</p>`).join('')}<p class="s">${a.d.slice(0,4)}. ${+a.d.slice(4,6)}. ${+a.d.slice(6)}. 시행 조문${long?` 가운데 제${h.join('·')}항`:''}</p></div>`}).join('')}</details>`};
 /* 4,472 같은 수가 줄 끝에서 쪼개지지 않게 묶음 */
@@ -299,6 +318,19 @@ function omrView(){
 function rec(id){if(A.length%50===0)navigator.storage?.persist?.();const q=full(id),p=(S.first||S.picks)[id]||0,r={q:id,p,ok:!q.ans||p===q.ans,s:Math.round((S.sec[id]||0)*10)/10,d:Date.now(),m:S.exam?'e':'d'},c=S.cf?.[id],f=S.fp?.[id];if(c){r.c=c;if(r.ok&&c<3)r.h=1}if(S.exam&&S.mk[id])r.k=1;if(f&&p&&f!==p){r.f=f;if(f===q.ans)r.fk=1}if(S.first){r.p2=S.picks[id]||0;r.ok2=!q.ans||r.p2===q.ans}if(q.ans&&S.x?.[id]?.includes(q.ans))r.x=1;A.push(r);save('gc.a',A);return r}
 const rank=a=>!a?0:a.ok?2:1;
 const F={
+  zoom(_,b){
+    const box=b.nextElementSibling,on=box.classList.toggle('expanded');
+    b.setAttribute('aria-expanded',String(on));
+    b.textContent=on?'원래 크기로':'크게 보기';
+    if(on){
+      const mark=box.querySelector('i');
+      box.tabIndex=0;
+      box.scrollLeft=mark.offsetLeft+(mark.offsetWidth-box.clientWidth)/2;
+    }else{
+      box.removeAttribute('tabindex');
+      box.scrollLeft=0;
+    }
+  },
   ex(a){ex7=a;save('gc.ex',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
   sf(a){sf=a;save('gc.sf',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
   os(a){R.os=a;draw()},ts(a){R.ts=a;const y=scrollY;draw().then(()=>scrollTo(0,y))},nb(a){if(a)go('q/'+a,1)},back(){history.back()},again(){draw()},
@@ -404,11 +436,16 @@ V.addEventListener('contextmenu',e=>{const b=pb(e);if(!b)return;e.preventDefault
 V.addEventListener('click',e=>{if(skip&&e.detail&&pb(e)===skip)e.stopPropagation();skip=0},true);
 /* 시험지를 옆으로 밀어 넘기기 */
 let sw=null;
-V.addEventListener('touchstart',e=>{const p=e.target.closest('.paper'),t=e.touches[0];sw=here()==='s'&&p&&!p.classList.contains('ink')&&!R.big&&e.touches.length===1&&(visualViewport?.scale||1)<1.05&&t.clientX>24&&t.clientX<innerWidth-24?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
+V.addEventListener('touchstart',e=>{const p=e.target.closest('.paper[data-id]'),t=e.touches[0];sw=here()==='s'&&p&&!p.classList.contains('ink')&&!R.big&&e.touches.length===1&&(visualViewport?.scale||1)<1.05&&t.clientX>24&&t.clientX<innerWidth-24?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
 V.addEventListener('touchend',e=>{if(!sw||e.touches.length)return;const t=e.changedTouches[0],x=t.clientX-sw[0],y=t.clientY-sw[1],n=Date.now()-sw[2];sw=null;if(Math.abs(x)>80&&Math.abs(y)<40&&n<600)F.mv(x<0?1:-1)},{passive:true});
 V.addEventListener('touchmove',e=>{if(sw&&Math.abs(e.touches[0].clientY-sw[1])>=40)sw=null},{passive:true});
 V.addEventListener('touchcancel',()=>sw=null);
 Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('data/link.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([j,k])=>{IX=j;for(const q of j.q)Q[q.id]=q;LK=k;LK.forEach((g,i)=>g.i.forEach(z=>(LQ[z[0]]??=[]).push(i)));if(S&&!S.qs.every(q=>Q[q]))S=null;return restore().catch(()=>{}).then(draw)}).catch(e=>{console.error(e);V.innerHTML='<h1>문제를 불러오지 못했습니다</h1><p>인터넷에 연결한 뒤 앱을 다시 열어 주세요.</p>'});
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* 새 판이 오면 오늘 화면에서 갈아 끼움 */
-if('serviceWorker'in navigator&&location.protocol!=='file:'){const w=navigator.serviceWorker,get=()=>w.controller;let had=get();w.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});w.addEventListener('controllerchange',()=>{const o=had;had=get();if(!o)return;nv=1;if(IX&&here()==='home'&&!$('dialog[open]')&&!draft())location.reload()})}
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const w=navigator.serviceWorker,get=()=>w.controller;let had=get();w.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});w.addEventListener('controllerchange',()=>{const o=had;had=get();if(!o){
+  // 처음 연 문제 그림도 인터넷 없이 다시 볼 수 있도록 한 번 저장한다.
+  const seen=new Set([...V.querySelectorAll('.paper[data-id] img')].map(i=>i.src));
+  for(const src of seen)fetch(src).catch(()=>{});
+  return;
+}nv=1;if(IX&&here()==='home'&&!$('dialog[open]')&&!draft())location.reload()})}

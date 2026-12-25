@@ -208,11 +208,16 @@ body:not(.solve) .two>div:first-child{position:sticky;top:20px;max-height:calc(1
 /* 해설 속 근거 조각과 조문 */
 .ev{margin:4px 0 0}
 .ev summary{font:400 14px/20px var(--u);color:var(--accent);padding:12px 0;min-height:44px;cursor:pointer}
-.clip{border-radius:10px;padding:4px;margin:0 0 8px}
+.clip{border-radius:16px;padding:4px;margin:0 0 8px}
 .solve .clip{margin:0 0 8px}
+.two>*,.evidence{min-width:0}
+.evidence .zoom{display:block;min-height:44px;margin:0 0 4px auto;border:1px solid var(--edge);border-radius:14px;padding:0 14px;color:var(--accent);font:400 14px/20px var(--u)}
+.evidence .zoom[aria-expanded=true]{background:var(--notice);color:var(--nink)}
+.clip.expanded{overflow-x:auto;overscroll-behavior-x:contain}
+.clip.expanded .in{width:max(180%,640px)}
 .clip .in{overflow:hidden;width:100%}
 .clip img{position:absolute;left:0}
-.clip i{position:absolute;background:#e58fa5;opacity:.38;mix-blend-mode:multiply;border-radius:3px}
+.clip i{position:absolute;background:#9c3b4e;opacity:.32;mix-blend-mode:multiply;border-radius:3px}
 .clip i.r{opacity:.2}
 .ans .q{margin:0 0 8px;padding-left:10px;border-left:2px solid var(--line)}
 .lw{font:400 15px/1.75 var(--r);border-left:2px solid var(--line);padding-left:10px;margin:0 0 12px}
