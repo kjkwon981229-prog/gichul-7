@@ -26,7 +26,7 @@ async function material(url){
 }
 async function paper(k){if(!P[k])P[k]=await material(`data/${k}.json?v=${IX.v}`);return P[k]}
 const pk=id=>id.slice(0,id.lastIndexOf('-')),full=id=>P[pk(id)]?.find(q=>q.id===id);
-let LW=null;const lawp=ids=>LW||ids.every(i=>psat(i.split('-')[1]))?0:material(`data/law.json?v=${IX.v}`).then(j=>LW=j).catch(()=>0),need=ids=>Promise.all([lawp(ids),...[...new Set(ids.map(pk))].map(paper)]);
+let LW=null;const lawp=ids=>LW||ids.every(i=>psat(i.split('-')[1]))?0:Promise.all([material(`data/law.json?v=${IX.v}`),material(`data/prec.json?v=${IX.v}`).catch(()=>({}))]).then(([j,p])=>{LW=j;LW.p=p}).catch(()=>0),need=ids=>Promise.all([lawp(ids),...[...new Set(ids.map(pk))].map(paper)]);
 /* 기다리는 사이 다른 화면으로 갔으면 그리지 않음 */
 let dn=0;const STALE={},needv=async ids=>{const n=dn;await need(ids);if(n!==dn)throw STALE};
 const last=()=>{const m={};for(const a of A)m[a.q]=a;return m};
@@ -100,6 +100,8 @@ const clip=(q,e)=>{
 };
 const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${o.e.some(e=>e.k)?'자료에서':'지문에서'} 근거 보기</summary>${o.e.map(e=>clip(q,e)).join('')}</details>`:'';
 /* 조문 원문. 해설이 짚은 항은 색을 칠하고 긴 조문은 그 항만 보임 */
+/* 선지를 가르는 판결문 문장. 글은 법제처 원문 그대로다 */
+const ruling=k=>{const l=LW?.p?.[k];return l?`<details class="ev"><summary>판결문 보기</summary>${l.map(([n,d,t])=>`<div class="lw"><b>${n.includes('헌')?'헌법재판소':'대법원'} ${E(n)}</b><p>${E(t)}</p><p class="s">${d.slice(0,4)}. ${+d.slice(4,6)}. ${+d.slice(6)}. 법제처 판결문</p></div>`).join('')}</details>`:''};
 const statute=b=>{const l=LW?.b[b];if(!l)return'';return `<details class="ev"><summary>조문 보기</summary>${l.map(([k,h])=>{const a=LW.a[k],[n]=k.split('|'),T=a.t,hn=t=>{const c=t.codePointAt(0);return c>=9312&&c<=9331?c-9311:0};let cur=0;const L=T.slice(1).map(t=>{const x=hn(t);if(x)cur=x;return{t,h:cur}}),on=x=>h.includes(x.h)&&x.h,long=T.join('').length>900&&h.length&&L.some(on);return `<div class="lw"><b>${E(n)} ${E(T[0])}</b>${(long?L.filter(on):L).map(x=>`<p${on(x)&&!long?' class="on"':''}>${E(x.t)}</p>`).join('')}<p class="s">${a.d.slice(0,4)}. ${+a.d.slice(4,6)}. ${+a.d.slice(6)}. 시행 조문${long?` 가운데 제${h.join('·')}항`:''}</p></div>`}).join('')}</details>`};
 /* 4,472 같은 수가 줄 끝에서 쪼개지지 않게 묶음 */
 const FN=s=>E(s).replace(/\d[\d,.]*[\d%]/g,'<span class="n">$&</span>');
@@ -112,7 +114,7 @@ function expl(q){
   ${h.length>1?`<p class="s">지금까지 ${h.length}번 풀었습니다. ${h.map(x=>`${new Date(x.d).getMonth()+1}/${new Date(x.d).getDate()} ${x.p?CN[x.p-1]:'답 안 함'} ${x.ok?'맞힘':'틀림'}`).join(' · ')}</p>`:''}
   <h3>풀이</h3><p>${FN(q.why)}</p>${q.key?`<p class="note">${FN(q.key)}</p>`:''}${q.chg?`<p class="note"><b>지금 법과 다른 점</b><br>${FN(q.chg)}</p>`:''}${q.tip?`<p class="note"><b>다음에 이런 문항을 만나면</b><br>${FN(q.tip.replace(/[^.?!]$/,'$&.'))}</p>`:''}
   ${q.tb?`<h3>${FN(q.tb.cap)}</h3><div class="scroll"><table class="xt"><tr>${q.tb.head.map(x=>`<th>${FN(x)}</th>`).join('')}</tr>${q.tb.rows.map(r=>`<tr>${r.map(x=>`<td${x.length>13?' class="l"':''}>${FN(x)}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
-  <h3>${bogi?'보기':'선지'}마다 따져 보기</h3>${cut}<ul class="os">${os.map(o=>`<li${hot(o)&&a&&!a.ok?' class="my"':''}><b>${FN(o.o)}</b> ${q.vals?'':`<span class="${o.c?'good':'bad'}">${o.c?'맞는':'틀린'} ${bogi?'보기':'선지'}</span> `}${o.o===pk?'<span class="tag">고른 답</span> ':''}${o.o===ac?'<span class="tag">정답</span> ':''}${o.t?`<span class="ot">${FN(o.t)}</span>`:''}${FN(o.w)}${o.r?` <span class="tag">${FN(o.r)}</span>`:''}${o.b&&!one?`<br><span class="s">${law(o.b)}</span>${statute(o.b)}`:''}${evs(q,o,hot(o)&&a&&!a.ok)}${o.t?`<br><button class="ib kp" data-f="opt" data-a="${q.id}/${o.o}" aria-pressed="${!!O[q.id+'/'+o.o]}">${O[q.id+'/'+o.o]?'모아 둔 선지':'이 선지 모아 두기'}</button>`:''}</li>`).join('')}</ul>${one?`<p class="s">근거: ${law(one)}</p>${statute(one)}`:''}
+  <h3>${bogi?'보기':'선지'}마다 따져 보기</h3>${cut}<ul class="os">${os.map(o=>`<li${hot(o)&&a&&!a.ok?' class="my"':''}><b>${FN(o.o)}</b> ${q.vals?'':`<span class="${o.c?'good':'bad'}">${o.c?'맞는':'틀린'} ${bogi?'보기':'선지'}</span> `}${o.o===pk?'<span class="tag">고른 답</span> ':''}${o.o===ac?'<span class="tag">정답</span> ':''}${o.t?`<span class="ot">${FN(o.t)}</span>`:''}${FN(o.w)}${o.r?` <span class="tag">${FN(o.r)}</span>`:''}${o.b&&!one?`<br><span class="s">${law(o.b)}</span>${statute(o.b)}`:''}${ruling(q.id+o.o)}${evs(q,o,hot(o)&&a&&!a.ok)}${o.t?`<br><button class="ib kp" data-f="opt" data-a="${q.id}/${o.o}" aria-pressed="${!!O[q.id+'/'+o.o]}">${O[q.id+'/'+o.o]?'모아 둔 선지':'이 선지 모아 두기'}</button>`:''}</li>`).join('')}</ul>${one?`<p class="s">근거: ${law(one)}</p>${statute(one)}`:''}
   <h3>푸는 순서</h3><ol>${q.steps.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>${q.quick?`<h3>셈을 줄이는 길</h3><ol>${q.quick.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>`:''}
   ${q.ev?.length&&!q.opts.some(o=>o.e)?`<h3>지문 근거</h3>${q.ev.map(x=>`<p>“${FN(x)}”</p>`).join('')}`:''}${q.sink?`<p class="s">시간이 새는 곳: ${FN(q.sink)}</p>`:''}
   ${a?.ok?`<button class="c" data-f="hz" data-a="${q.id}" aria-pressed="${!!a.h}">맞혔지만 헷갈렸음</button>`:''}${a&&!a.ok?`<h3>왜 틀렸나요</h3><div class="row wrap" style="margin-bottom:12px">${TAGS.map(t=>`<button class="c" data-f="tag" data-a="${q.id}|${t}" aria-pressed="${a.g===t}">${t}</button>`).join('')}</div>`:''}
