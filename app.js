@@ -92,7 +92,7 @@ const clip=(q,e)=>{
   const m=Q[q.id],B=e.b,pad=1.3*m.w/m.h;
   const y0=e.span?100*e.span[0]/m.h:Math.max(0,Math.min(...B.map(b=>b[1]))-pad);
   const y1=e.span?100*e.span[1]/m.h:Math.min(100,Math.max(...B.map(b=>b[1]+b[3]))+pad),h=y1-y0;
-  const marks=B.map(([x,y,w,t],i)=>`<i class="${!e.span&&i<e.k?'r':''}" style="left:${x-.6}%;width:${w+1.2}%;top:${(y-y0)*100/h}%;height:${t*100/h}%"></i>`).join('');
+  const marks=(e.w?[]:B).map(([x,y,w,t],i)=>`<i class="${!e.span&&i<e.k?'r':''}" style="left:${x-.6}%;width:${w+1.2}%;top:${(y-y0)*100/h}%;height:${t*100/h}%"></i>`).join('');
   const label=e.k?'표와 그림':'지문';
   return `<div class="evidence">${e.k?`<p class="q">${FN(e.q)}</p>`:''}
     <button type="button" class="zoom" data-f="zoom" aria-expanded="false">크게 보기</button>
