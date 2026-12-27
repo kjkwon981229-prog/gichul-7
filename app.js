@@ -167,7 +167,7 @@ const R={
     const o=(k,l,d)=>chips('st',l.map(([v,t])=>[k+'|'+v,t]),k+'|'+(ST[k]??d));
     const sample=S?.qs[S.i]||IX.q.find(q=>q.s===sf)?.id;
     V.innerHTML=`<button class="ib" data-f="back">← 뒤로</button><h1>설정</h1><h2>시험일</h2><div class="box"><label class="row sp">1차 PSAT<input type="date" data-d="d1" value="${ST.d1??'2027-07-10'}"></label><label class="row sp">2차${ST.d2?'':'<span class="s" style="margin-left:auto">아직 안 정함</span>'}<input type="date" data-d="d2" value="${ST.d2||''}"></label><p class="s">2027년 PSAT 기본 시험일은 7월 10일입니다. 날짜를 비우면 남은 날을 보이지 않습니다.</p></div>
-    <h2>글자 크기</h2>${o('fs',[[0,'작게'],[1,'보통'],[2,'크게'],[3,'아주 크게']],1)}${sample?img(sample,false):''}<h2>줄 간격</h2>${o('lh',[[0,'좁게'],[1,'보통'],[2,'넓게']],1)}<div class="box ans"><p>풀이 글은 이 크기와 줄 간격으로 보입니다.</p></div>
+    <h2>글자 크기</h2>${o('fs',[[0,'작게'],[1,'보통'],[2,'크게'],[3,'아주 크게']],1)}${sample?`<div class="pv">${img(sample,false)}</div>`:''}<h2>줄 간격</h2>${o('lh',[[0,'좁게'],[1,'보통'],[2,'넓게']],1)}<div class="box ans"><p>풀이 글은 이 크기와 줄 간격으로 보입니다.</p></div>
     <h2>화면 밝기</h2>${o('th',[['','기기 따라'],['light','밝게'],['dark','어둡게']],'')}<h2>시험 때 진도 막대</h2>${o('pc',[[1,'보이기'],[0,'숨기기']],1)}<p class="s">채워진 만큼이 답한 문항이고 세로선이 지금쯤 와 있어야 할 자리입니다.</p>
     <h2>알아 두면 빠른 조작</h2><div class="box"><p>답 번호를 길게 누르면 그 선지를 지웁니다. 한 번 더 길게 누르면 되돌립니다.</p><p>시험지를 옆으로 밀면 이전 문항이나 다음 문항으로 갑니다. 필기나 크게 보기를 켠 동안에는 넘어가지 않습니다.</p><p>시계를 누르면 숨깁니다. 시험이 5분 남으면 다시 나옵니다.</p>${matchMedia('(hover:hover)').matches?'<p>키보드는 숫자로 고르고 Shift와 숫자로 지웁니다. Q W E는 확실과 애매와 찍음입니다.</p>':''}</div>`;
     V.querySelectorAll('[data-d]').forEach(e=>e.onchange=()=>{ST[e.dataset.d]=e.value;save('gc.t',ST);const s=e.parentNode.querySelector('.s');if(s)s.hidden=!!e.value});
