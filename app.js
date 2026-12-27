@@ -96,8 +96,8 @@ const clip=(q,e)=>{
   const y1=e.span?100*e.span[1]/m.h:Math.min(100,Math.max(...B.map(b=>b[1]+b[3]))+pad),h=y1-y0;
   const marks=(e.w?[]:B).map(([x,y,w,t],i)=>`<i class="${!e.span&&i<e.k?'r':''}" style="left:${x-.6}%;width:${w+1.2}%;top:${(y-y0)*100/h}%;height:${t*100/h}%"></i>`).join('');
   const label=e.k?'표와 그림':'지문';
-  return `<div class="evidence">${e.k?`<p class="q">${FN(marks?short(e.q):e.q)}</p>`:''}
-    <button type="button" class="zoom" data-f="zoom" aria-expanded="false">크게 보기</button>
+  return `<div class="evidence"><div class="ev-head">${e.k?`<p class="q">${FN(marks?short(e.q):e.q)}</p>`:''}
+    <button type="button" class="zoom" data-f="zoom" aria-expanded="false">크게 보기</button></div>
     <div class="paper clip" role="img" aria-label="${label}: ${E(e.q)}"><div class="in" style="aspect-ratio:${m.w}/${m.h*h/100}"><img src="q/${q.id}.webp" alt="" style="top:${-y0*100/h}%">${marks}</div></div></div>`;
 };
 const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${o.e.some(e=>e.k)?'자료에서':'지문에서'} 근거 보기</summary>${o.e.map(e=>clip(q,e)).join('')}</details>`:'';
@@ -123,12 +123,12 @@ function expl(q){
   return `<div class="ans">${a?`<div class="vd ${a.ok?'good':'bad'}"><b>${a.ok?'맞혔습니다':'틀렸습니다'}</b><span>${a.ok?'':pk?`고른 답 <b>${pk}</b>`:'답 안 함'} 공식 정답 <b>${ac||'없음(모두 정답 처리)'}</b></span></div>${a.s?`<p class="s">걸린 시간 ${mm(a.s)} · 시험 기준 ${mm(pace(q.id))}</p>`:''}${sure(a)?'<p class="note">확실하다고 고른 답이 틀렸습니다. 이런 문항은 풀이를 본 뒤에도 다시 틀리기 쉬워 하루 뒤와 이레 뒤와 3주 뒤에 나옵니다.</p>':a.ok&&a.h&&a.c?`<p class="s">${a.c===1?'찍어서':'애매한데'} 맞힌 문항이라 다시 볼 문항에 넣었습니다.</p>`:''}`:`<p>공식 정답은 <b>${ac||'없음(모두 정답 처리)'}</b>입니다.</p>`}
   ${h.length>1?`<p class="s">지금까지 ${h.length}번 풀었습니다. ${h.map(x=>`${new Date(x.d).getMonth()+1}/${new Date(x.d).getDate()} ${x.p?CN[x.p-1]:'답 안 함'} ${x.ok?'맞힘':'틀림'}`).join(' · ')}</p>`:''}
   <h3>풀이</h3><p>${FN(q.why)}</p>${q.key?`<p class="note">${FN(q.key)}</p>`:''}${q.chg?`<p class="note"><b>지금 법과 다른 점</b><br>${FN(q.chg)}</p>`:''}${q.tip?`<p class="note"><b>다음에 이런 문항을 만나면</b><br>${FN(q.tip.replace(/[^.?!]$/,'$&.'))}</p>`:''}
-  ${q.tb?`<h3>${FN(q.tb.cap)}</h3><button type="button" class="ib xt-zoom" data-f="table" aria-haspopup="dialog">표 크게 보기</button>${tableScroll(q.tb)}`:''}
+  ${q.tb?`<div class="xt-head"><h3>${FN(q.tb.cap)}</h3><button type="button" class="ib xt-zoom" data-f="table" aria-haspopup="dialog">표 크게 보기</button></div><p class="s xt-hint">표를 가로로 밀면 나머지 열이 보입니다.</p>${tableScroll(q.tb)}`:''}
   <h3>${bogi?'보기':'선지'}마다 따져 보기</h3>${cut}<ul class="os">${os.map(o=>`<li${hot(o)&&a&&!a.ok?' class="my"':''}><b>${FN(o.o)}</b> ${q.vals?'':`<span class="${o.c?'good':'bad'}">${o.c?'맞는':'틀린'} ${bogi?'보기':'선지'}</span> `}${o.o===pk?'<span class="tag">고른 답</span> ':''}${o.o===ac?'<span class="tag">정답</span> ':''}${o.t?`<span class="ot">${FN(o.t)}</span>`:''}${FN(o.w)}${o.r?` <span class="tag">${FN(o.r)}</span>`:''}${o.b&&!one?`<br><span class="s">${law(o.b)}</span>${statute(o.b)}`:''}${ruling(q.id+o.o)}${evs(q,o,hot(o)&&a&&!a.ok)}${o.t?`<br><button class="ib kp" data-f="opt" data-a="${q.id}/${o.o}" aria-pressed="${!!O[q.id+'/'+o.o]}">${O[q.id+'/'+o.o]?'모아 둔 선지':'이 선지 모아 두기'}</button>`:''}</li>`).join('')}</ul>${one?`<p class="s">근거: ${law(one)}</p>${statute(one)}`:''}
   <h3>푸는 순서</h3><ol>${q.steps.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>${q.quick?`<h3>셈을 줄이는 길</h3><ol>${q.quick.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>`:''}
   ${q.ev?.length&&!q.opts.some(o=>o.e)?`<h3>지문 근거</h3>${q.ev.map(x=>`<p>“${FN(x)}”</p>`).join('')}`:''}${q.sink?`<p class="s">시간이 새는 곳: ${FN(q.sink)}</p>`:''}
   ${a?.ok?`<button class="c" data-f="hz" data-a="${q.id}" aria-pressed="${!!a.h}">맞혔지만 헷갈렸음</button>`:''}${a&&!a.ok?`<h3>왜 틀렸나요</h3><div class="row wrap" style="margin-bottom:12px">${TAGS.map(t=>`<button class="c" data-f="tag" data-a="${q.id}|${t}" aria-pressed="${a.g===t}">${t}</button>`).join('')}</div>`:''}
-  ${a&&(!a.ok||WR[q.id])?`<label>틀린 이유<textarea data-r="${q.id}" rows="2" maxlength="120">\n${E(WR[q.id])}</textarea></label>`:''}
+  ${a&&(!a.ok||WR[q.id])?`<label class="wr-field"><span class="wr-head"><span>틀린 이유</span><span class="s wr-cnt">${(WR[q.id]||'').length} / 120</span></span><textarea data-r="${q.id}" rows="2" maxlength="120" placeholder="다음에 놓치지 않도록 까닭을 짧게 적어 두세요">${E(WR[q.id])}</textarea></label>`:''}
   ${same(q)}
   <h3>내 메모</h3><textarea data-n="${q.id}" rows="2" aria-label="내 메모" placeholder="다음에 볼 말을 적어 두세요">${E(N[q.id])}</textarea>
   <p class="s">${E(m.u)} · ${E(m.b)} · 난도 ${q.dif}(AI가 풀면서 매긴 값)</p><button class="ib kp" data-f="odd" data-a="${q.id}" aria-pressed="${!!Y[q.id]}">${Y[q.id]?'풀이가 이상하다고 표시함':'풀이가 이상하면 표시하기'}</button></div>`;
@@ -166,7 +166,7 @@ const R={
   set(){
     const o=(k,l,d)=>chips('st',l.map(([v,t])=>[k+'|'+v,t]),k+'|'+(ST[k]??d));
     const sample=S?.qs[S.i]||IX.q.find(q=>q.s===sf)?.id;
-    V.innerHTML=`<button class="ib" data-f="back">← 뒤로</button><h1>설정</h1><h2>시험일</h2><div class="box"><label class="row sp">1차 PSAT<input type="date" data-d="d1" value="${ST.d1??'2027-07-10'}"></label><label class="row sp">2차${ST.d2?'':'<span class="s" style="margin-left:auto">아직 안 정함</span>'}<input type="date" data-d="d2" value="${ST.d2||''}"></label><p class="s">2027년 PSAT 기본 시험일은 7월 10일입니다. 날짜를 비우면 남은 날을 보이지 않습니다.</p></div>
+    V.innerHTML=`<button class="ib" data-f="back">← 뒤로</button><h1>설정</h1><h2>시험일</h2><div class="box"><label class="dt-row">1차 PSAT<input type="date" data-d="d1" value="${E(ST.d1??'2027-07-10')}"></label><label class="dt-row">2차${ST.d2?'':'<span class="s" style="margin-left:auto">아직 안 정함</span>'}<input type="date" data-d="d2" value="${E(ST.d2||'')}"></label><p class="s">2027년 PSAT 기본 시험일은 7월 10일입니다. 날짜를 비우면 남은 날을 보이지 않습니다.</p></div>
     <h2>글자 크기</h2>${o('fs',[[0,'작게'],[1,'보통'],[2,'크게'],[3,'아주 크게']],1)}${sample?`<div class="pv">${img(sample,false)}</div>`:''}<h2>줄 간격</h2>${o('lh',[[0,'좁게'],[1,'보통'],[2,'넓게']],1)}<div class="box ans"><p>풀이 글은 이 크기와 줄 간격으로 보입니다.</p></div>
     <h2>화면 밝기</h2>${o('th',[['','기기 따라'],['light','밝게'],['dark','어둡게']],'')}<h2>시험 때 진도 막대</h2>${o('pc',[[1,'보이기'],[0,'숨기기']],1)}<p class="s">채워진 만큼이 답한 문항이고 세로선이 지금쯤 와 있어야 할 자리입니다.</p>
     <h2>알아 두면 빠른 조작</h2><div class="box"><p>답 번호를 길게 누르면 그 선지를 지웁니다. 한 번 더 길게 누르면 되돌립니다.</p><p>시험지를 옆으로 밀면 이전 문항이나 다음 문항으로 갑니다. 필기나 크게 보기를 켠 동안에는 넘어가지 않습니다.</p><p>시계를 누르면 숨깁니다. 시험이 5분 남으면 다시 나옵니다.</p>${matchMedia('(hover:hover)').matches?'<p>키보드는 숫자로 고르고 Shift와 숫자로 지웁니다. Q W E는 확실과 애매와 찍음입니다.</p>':''}</div>`;
@@ -224,10 +224,10 @@ const R={
   async s(){if(!S)return go('home');await needv(S.qs);if(!S)return go('home');solveView()},
   res(i){
     const sc=(k,o,t)=>{if(t!==25)return'';const w=25-o,g=v=>v.reduce(([l,n],[p,c])=>{const x=Math.min(n,c);return [l+x*p,n-x]},[0,w])[0],a=100-g([[5,3],[4,19],[3,3]]),b=100-g([[3,3],[4,19],[5,3]]);return [o*4+'점',SUB[k][1]===5?(a===b?a+'점':`${a}점에서 ${b}점 사이`):'']};
-    const h=H[+i];if(!h)return go('log');
-    const ok=h.qs.filter(x=>x.ok).length,av=h.sec/h.qs.length,cut=Object.fromEntries(Object.keys(SUB).map(k=>{const t=h.qs.filter(x=>Q[x.q].s===k&&x.s);return [k,Math.max(h.exam?SUB[k][2]*60/25:0,t.length?t.reduce((a,x)=>a+x.s,0)/t.length:0)*1.4]})),ss=Object.keys(SUB).filter(k=>h.qs.some(x=>Q[x.q].s===k)),lg=x=>x.s&&x.s>cut[Q[x.q].s];
-    V.innerHTML=`<button class="ib" data-go="log">← 기록</button><h1>${E(h.title)}</h1><div class="box"><div class="row sp"><span>맞힌 문항</span><b>${ok} / ${h.qs.length}</b></div>${h.exam&&ss.length===1&&sc(ss[0],ok,h.qs.length)?(([x,y])=>`<div class="row sp"><span>점수</span><b>${x}</b></div>${y?`<div class="row sp"><span>2027년 배점이면</span><b>${y}</b></div><p class="s" style="margin-top:8px">2027년 PSAT부터 어려운 문항은 5점이고 쉬운 문항은 3점입니다. 각각 15% 안에서 나오므로 세 문항씩으로 보고 셈했습니다. 어느 문항이 5점인지는 기출에 정해져 있지 않아 범위로 보입니다.</p>`:''}`)(sc(ss[0],ok,h.qs.length)):''}${h.sec?`<div class="row sp"><span>걸린 시간</span><b>${mm(h.sec)}</b></div><div class="row sp"><span>문항마다 평균</span><b>${mm(av)}</b></div>`:''}</div>${ss.length>1?`<h2>과목</h2><div class="box">${ss.map(k=>{const t=h.qs.filter(x=>Q[x.q].s===k);return `<div class="row sp" style="padding:6px 0"><span>${SUB[k][0]}</span><span>${t.filter(x=>x.ok).length} / ${t.length}${h.exam&&t.length===25?` · ${t.filter(x=>x.ok).length*4}점`:''}${h.sec?` · ${mm(t.reduce((a,x)=>a+x.s,0))}`:''}</span></div>`}).join('')}</div>`:''}
-    ${resMore(h,+i,ss)}${[['틀린 문항',h.qs.filter(x=>!x.ok)],['맞혔지만 오래 걸린 문항',h.qs.filter(x=>x.ok&&lg(x))],['나머지',h.qs.filter(x=>x.ok&&!lg(x))]].map(([t,l])=>l.length?`<h2>${t}</h2><div class="box">${l.map(x=>li(`data-go="q/${x.q}"`,head(x.q),E(Q[x.q].t+' · '+Q[x.q].u),`${x.p?`고른 답 ${CN[x.p-1]}`:'답 안 함'}${x.s?`<br>${mm(x.s)}`:''}`)).join('')}</div>`:'').join('')}`;
+    const h=H[+i];if(!h)return go('log');const hq=(Array.isArray(h.qs)?h.qs:[]).filter(x=>x&&Q[x.q]);if(!hq.length)return go('log');
+    const ok=hq.filter(x=>x.ok).length,av=h.sec/hq.length,cut=Object.fromEntries(Object.keys(SUB).map(k=>{const t=hq.filter(x=>Q[x.q].s===k&&x.s);return [k,Math.max(h.exam?SUB[k][2]*60/25:0,t.length?t.reduce((a,x)=>a+x.s,0)/t.length:0)*1.4]})),ss=Object.keys(SUB).filter(k=>hq.some(x=>Q[x.q].s===k)),lg=x=>x.s&&x.s>cut[Q[x.q].s];
+    V.innerHTML=`<button class="ib" data-go="log">← 기록</button><h1>${E(h.title)}</h1><div class="box"><div class="row sp"><span>맞힌 문항</span><b>${ok} / ${hq.length}</b></div>${h.exam&&ss.length===1&&sc(ss[0],ok,hq.length)?(([x,y])=>`<div class="row sp"><span>점수</span><b>${x}</b></div>${y?`<div class="row sp"><span>2027년 배점이면</span><b>${y}</b></div><p class="s" style="margin-top:8px">2027년 PSAT부터 어려운 문항은 5점이고 쉬운 문항은 3점입니다. 각각 15% 안에서 나오므로 세 문항씩으로 보고 셈했습니다. 어느 문항이 5점인지는 기출에 정해져 있지 않아 범위로 보입니다.</p>`:''}`)(sc(ss[0],ok,hq.length)):''}${h.sec?`<div class="row sp"><span>걸린 시간</span><b>${mm(h.sec)}</b></div><div class="row sp"><span>문항마다 평균</span><b>${mm(av)}</b></div>`:''}</div>${ss.length>1?`<h2>과목</h2><div class="box">${ss.map(k=>{const t=hq.filter(x=>Q[x.q].s===k);return `<div class="row sp" style="padding:6px 0"><span>${SUB[k][0]}</span><span>${t.filter(x=>x.ok).length} / ${t.length}${h.exam&&t.length===25?` · ${t.filter(x=>x.ok).length*4}점`:''}${h.sec?` · ${mm(t.reduce((a,x)=>a+x.s,0))}`:''}</span></div>`}).join('')}</div>`:''}
+    ${resMore({...h,qs:hq},+i,ss)}${[['틀린 문항',hq.filter(x=>!x.ok)],['맞혔지만 오래 걸린 문항',hq.filter(x=>x.ok&&lg(x))],['나머지',hq.filter(x=>x.ok&&!lg(x))]].map(([t,l])=>l.length?`<h2>${t}</h2><div class="box">${l.map(x=>li(`data-go="q/${x.q}"`,head(x.q),E(Q[x.q].t+' · '+Q[x.q].u),`${x.p?`고른 답 ${CN[x.p-1]}`:'답 안 함'}${x.s?`<br>${mm(x.s)}`:''}`)).join('')}</div>`:'').join('')}`;
   },
   log(){
     const now=Date.now(),t0=day(now),mon=t0-(new Date(t0).getDay()+6)%7*DAY,pm=mon-7*DAY,cu=A.filter(a=>a.d>=mon),pv=A.filter(a=>a.d>=pm&&a.d<now-7*DAY),tm=l=>l.reduce((s,a)=>s+(a.s||0),0),ds=[...Array(7)].map((_,i)=>A.filter(a=>day(a.d)===day(mon+i*DAY+432e5)).length),mx=Math.max(...ds,1),ys=Object.keys(Y).filter(k=>Q[k]),nt=Object.keys(N).filter(k=>N[k]&&Q[k]),W=weak(),tc={};A.forEach(a=>a.g&&(tc[a.g]=(tc[a.g]||0)+1));
@@ -312,7 +312,7 @@ function solveView(){
   const id=S.qs[S.i],q=full(id),d=S.done[id],n=SUB[Q[id].s][1],del=S.x?.[id]||[];since=Date.now();awake(1);
   const nx=step(1)>=0,ar=(d,t,l,on)=>`<button class="ib ar" data-f="mv" data-a="${d}" aria-label="${l}" ${on?'':'disabled'}>${t}</button>`;
   V.innerHTML=`<div class="top"><button class="ib" data-f="quit" aria-label="나가기">✕</button><span class="row" style="gap:0">${ar(-1,'‹','이전 문항',step(-1)>=0)}<button class="t" data-f="omr" aria-label="문항 목록 열기">${S.i+1} / ${S.qs.length}</button>${ar(1,'›','다음 문항',nx)}</span><button class="t" id="ck" data-f="clk"></button>${S.exam&&!S.rv&&ST.pc!==0?'<div class="pace" id="pc" aria-hidden="true"><i></i><b></b></div>':''}</div>
-  <div class="row sp"><span class="s">${head(id)}<span id="un"></span></span><span class="row" style="gap:0"><button class="ib" data-f="big">${BIG[R.big][1]}</button><button class="ib" data-f="pen" aria-pressed="false">필기</button><button class="ib" data-f="mk" aria-pressed="${!!S.mk[id]}">${S.exam?'나중에':'또 풀기'}</button></span></div><div id="pt"></div>
+  <div class="solve-meta"><span class="s">${head(id)}<span id="un"></span></span><span class="solve-acts"><button class="ib" data-f="big">${BIG[R.big][1]}</button><button class="ib" data-f="pen" aria-pressed="false">필기</button><button class="ib" data-f="mk" aria-pressed="${!!S.mk[id]}">${S.exam?'나중에':'또 풀기'}</button></span></div><div id="pt"></div>
   <div class="${d?'two':'one'}"><div>${img(id)}</div>${d?`<div class="side"><div class="box" style="margin-top:12px">${expl(q)}</div></div>`:''}</div>
   <div class="dock">${S.exam||d?'':`<div class="cf" id="cf" ${S.picks[id]?'':'hidden'}><span class="s">얼마나 확실한가요</span>${CF.map(([k,t])=>`<button data-f="cf" data-a="${k}" aria-pressed="${S.cf?.[id]===k}">${t}</button>`).join('')}</div>`}<div class="row">${d?'<button class="b k pq" data-f="peek">문제 보기</button>':`<div class="picks" role="group" aria-label="답 고르기">${[...Array(n)].map((_,i)=>`<button data-f="pick" data-a="${i+1}" class="${del.includes(i+1)?'x':''}" aria-label="${i+1}번${del.includes(i+1)?' 지움':''}" aria-pressed="${S.picks[id]===i+1}">${CN[i]}</button>`).join('')}</div>`}
   ${S.exam||d?(nx?'<button class="b p gx" data-f="mv" data-a="1">다음</button>':`<button class="b p gx" data-f="${S.rv?'fin':'end'}">${S.rv?'채점하기':S.exam?'답안 내기':'끝내기'}</button>`):`<button class="b p gx" data-f="mark" ${S.picks[id]?'':'disabled'}>채점</button>`}</div></div>`;
@@ -322,6 +322,8 @@ function solveView(){
   if(S.i+1<S.qs.length)new Image().src=`q/${S.qs[S.i+1]}.webp`;
 }
 const set=(k,v)=>{ST[k]=v;save('gc.t',ST)};
+/* 백업 파일의 설정은 아는 이름과 맞는 값만 받음 */
+const cleanST=t=>{const num={fs:3,lh:2,pc:1,hc:1,tp:99},ok=(k,v)=>k in num?Number.isInteger(v)&&v>=0&&v<=num[k]:k==='th'?['','light','dark'].includes(v):(k==='d1'||k==='d2')&&typeof v==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(v);return Object.fromEntries(Object.entries(t).filter(([k,v])=>ok(k,v)))};
 function endView(){
   lap();since=0;awake(0);clearInterval(tick);const n=S.qs.length,a=S.qs.filter(q=>S.picks[q]).length,m=S.qs.filter(q=>S.mk[q]).length,l=S.qs.filter(q=>S.mk[q]||!S.picks[q]).length;
   V.innerHTML=`<div class="top"><button class="ib" data-f="omrx" data-a="${S.i}">← 문제로</button><span class="t">답안 내기</span><span class="s">${mm(total())}</span></div><div class="box"><div class="row sp"><span>답한 문항</span><b>${a} / ${n}</b></div><div class="row sp"><span>빈 답</span><b>${n-a}</b></div><div class="row sp"><span>나중에 보려고 표시함</span><b>${m}</b></div>${a<n?'<button class="b k w" data-f="blank" style="margin-top:12px">첫 빈 답으로 가기</button>':''}</div><button class="b p w" data-f="fin">바로 채점하기</button><h2>채점 전에 다시 보기</h2><p>시계를 멈추고 ${l?`빈 답과 표시한 ${l}문항을`:'모든 문항을'} 한 번 더 봅니다. 점수는 지금까지 고른 답으로 매기고 고친 답은 따로 셉니다. 몰라서 틀렸는지 시간이 모자라 틀렸는지 갈립니다.</p><button class="b w" data-f="rv">다시 보고 채점하기</button>`;scrollTo(0,0);
@@ -334,7 +336,7 @@ function rec(id){if(A.length%50===0)navigator.storage?.persist?.();const q=full(
 const rank=a=>!a?0:a.ok?2:1;
 const F={
   zoom(_,b){
-    const box=b.nextElementSibling,on=box.classList.toggle('expanded');
+    const box=b.closest('.evidence')?.querySelector('.clip');if(!box)return;const on=box.classList.toggle('expanded');
     b.setAttribute('aria-expanded',String(on));
     b.textContent=on?'원래 크기로':'크게 보기';
     if(on){
@@ -351,7 +353,7 @@ const F={
     d.className='pk xt-view';
     d.setAttribute('aria-label','정리표');d.tabIndex=-1;
     d.innerHTML='<div class="row sp"><span class="s">정리표</span><button class="ib">닫기</button></div>';
-    d.append(b.nextElementSibling.cloneNode(true));
+    const sc=b.closest('.xt-head')?.parentElement?.querySelector('.xt-scroll');if(!sc)return;d.append(sc.cloneNode(true));
     d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};
     d.onclose=()=>{d.remove();if(b.isConnected)b.focus()};
     document.body.append(d);
@@ -363,7 +365,7 @@ const F={
   st(a){const [k,v]=a.split('|');set(k,v&&!isNaN(v)?+v:v);look();const y=scrollY;draw().then(()=>scrollTo(0,y))},
   mkc(a){const [k,v]=a.split('|'),M=R.mm;if(k==='s')M.s=M.s.includes(v)?M.s.filter(x=>x!==v):[...M.s,v];else M[k]=k==='w'||k==='x'?v:+v;const y=scrollY;draw().then(()=>scrollTo(0,y))},
   mkgo(){const M=R.mm,l=R.mq;start(M.s.length===1?`${SUB[M.s[0]][0]} 골라 풀기`:'골라 풀기',l,M.e?{exam:1,lim:l.reduce((t,q)=>t+pace(q),0)}:{})},
-  wk(i){const q=H[+i].qs,o=new Set(q.map(x=>pk(x.q))),L=last(),l=weakIn(q).flatMap(u=>IX.q.filter(z=>z.s===u.s&&z.u===u.u&&!o.has(z.p)).sort((a,b)=>rank(L[a.id])-rank(L[b.id])).slice(0,4).map(z=>z.id));start('약한 유형 이어서',shuf(l).slice(0,10))},
+  wk(i){const q=H[+i].qs.filter(x=>x&&Q[x.q]),o=new Set(q.map(x=>pk(x.q))),L=last(),l=weakIn(q).flatMap(u=>IX.q.filter(z=>z.s===u.s&&z.u===u.u&&!o.has(z.p)).sort((a,b)=>rank(L[a.id])-rank(L[b.id])).slice(0,4).map(z=>z.id));start('약한 유형 이어서',shuf(l).slice(0,10))},
   clk(){if(!S||S.rv)return;if(S.exam&&S.lim-total()-(Date.now()-since)/1000<=300)return say('5분 안으로 남으면 시계를 숨기지 않습니다.');set('hc',ST.hc?0:1);solveView.ck();},
   cf(a){const id=S.qs[S.i];S.cf??={};S.cf[id]===+a?delete S.cf[id]:S.cf[id]=+a;save('gc.s',S);V.querySelectorAll('#cf button').forEach(b=>b.setAttribute('aria-pressed',S.cf[id]===+b.dataset.a))},
   del(a){const id=S.qs[S.i],v=+a;if(S.done[id])return;const l=(S.x??={})[id]??=[],on=!l.includes(v);on?l.push(v):l.splice(l.indexOf(v),1);if(on&&S.picks[id]===v)F.pick(v);save('gc.s',S);const b=V.querySelector(`[data-f=pick][data-a="${v}"]`);b.classList.toggle('x',on);b.setAttribute('aria-label',v+'번'+(on?' 지움':''));set('tp',2)},
@@ -397,7 +399,7 @@ const F={
   omrx(a){S.i=+a;save('gc.s',S);solveView();scrollTo(0,0)},
   mk(_,b){const id=S.qs[S.i];S.mk[id]?delete S.mk[id]:S.mk[id]=1;if(!S.exam){S.mk[id]?B[id]=1:delete B[id];save('gc.b',B)}save('gc.s',S);b.setAttribute('aria-pressed',!!S.mk[id])},
   big(_,b){R.big=(R.big+1)%3;save('gc.big',R.big);size();b.textContent=BIG[R.big][1];inkDraw()},
-  peek(){const id=S?.qs[S.i];if(!id)return;const d=document.createElement('dialog');d.className='pk';d.setAttribute('aria-label',head(id)+' 문제');d.innerHTML=`<div class="row sp"><span class="s">${head(id)}</span><button class="ib" autofocus>닫기</button></div><div class="paper" data-id="${id}"><div class="in"><img src="q/${id}.webp" alt="${head(id)} 문제"></div></div>`;d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()},
+  peek(){const id=S?.qs[S.i];if(!id)return;const d=document.createElement('dialog');d.className='pk';d.tabIndex=-1;d.setAttribute('aria-label',head(id)+' 문제');d.innerHTML=`<div class="row sp"><span class="s">${head(id)}</span><button class="ib">닫기</button></div><div class="paper" data-id="${id}"><div class="in"><img src="q/${id}.webp" alt="${head(id)} 문제"></div></div>`;d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();d.focus()},
   quit(){lap();since=0;go('home');say('풀던 자리를 저장했습니다.')},
   async end(){
     if(S.exam&&!S.rv)return endView();return F.fin();
@@ -417,8 +419,8 @@ const F={
     const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);tp?say('파일이 내려받아졌는지 확인해 주세요.'):ok()},
   imp(){const f=$('#fi');f.onchange=async()=>{try{
     const j=JSON.parse(await f.files[0].text()),k=new Set(A.map(a=>a.q+a.d));if(!Array.isArray(j.a))throw 0;
-    const n=j.a.filter(a=>Q[a.q]&&!k.has(a.q+a.d));A=[...A,...n].sort((x,y)=>x.d-y.d);Object.assign(B,j.b||{});N={...j.n,...N};WR={...j.r,...WR};save('gc.r',WR);O={...j.o,...O};Y={...j.y,...Y};if(j.t&&typeof j.t==='object'){ST={...j.t,...ST};save('gc.t',ST);look()}save('gc.n',N);save('gc.o',O);save('gc.y',Y);
-    const xs=new Set(X.map(x=>x.k));X=[...X,...(j.x||[]).filter(x=>!xs.has(x.k))];if(j.i){const d=await db;if(d)for(const [k,v] of Object.entries(j.i))if(Q[k]&&Array.isArray(v)&&!(await inkGet(k)).length)d.transaction('ink','readwrite').objectStore('ink').put(v,k);iid=null}const hs=new Set(H.map(h=>h.d));H=[...H,...(j.h||[]).filter(h=>!hs.has(h.d))].sort((x,y)=>x.d-y.d);
+    const n=j.a.filter(a=>Q[a.q]&&!k.has(a.q+a.d));A=[...A,...n].sort((x,y)=>x.d-y.d);Object.assign(B,j.b||{});N={...j.n,...N};WR={...j.r,...WR};save('gc.r',WR);O={...j.o,...O};Y={...j.y,...Y};if(j.t&&typeof j.t==='object'){ST={...cleanST(j.t),...ST};save('gc.t',ST);look()}save('gc.n',N);save('gc.o',O);save('gc.y',Y);
+    const xs=new Set(X.map(x=>x.k));X=[...X,...(j.x||[]).filter(x=>!xs.has(x.k))];if(j.i){const d=await db;if(d)for(const [k,v] of Object.entries(j.i))if(Q[k]&&Array.isArray(v)&&!(await inkGet(k)).length)d.transaction('ink','readwrite').objectStore('ink').put(v,k);iid=null}const hs=new Set(H.map(h=>h.d));H=[...H,...(j.h||[]).filter(h=>Array.isArray(h?.qs)&&!hs.has(h.d))].sort((x,y)=>x.d-y.d);
     save('gc.a',A);save('gc.b',B);save('gc.x',X);save('gc.h',H);await draw();say(`푼 기록 ${n.length}개를 더했습니다.`)}catch{say('이 앱에서 쓰는 기록 파일이 아닙니다. 파일을 다시 골라 주세요.')}};f.click()},
   pen(_,b){const p=$('.paper'),on=!p.classList.contains('ink');p.classList.toggle('ink',on);b.setAttribute('aria-pressed',on);$('#pt').innerHTML=on?`<div class="row wrap" style="margin-bottom:8px">${[['p','펜'],['h','형광펜'],['e','지우개'],['u','되돌리기'],['c','모두 지우기']].map(([k,t])=>`<button class="c" data-f="tool" data-a="${k}" aria-pressed="${k===(R.tool||'p')}">${t}</button>`).join('')}</div>`:''},
   tool(a){if(a==='u'||a==='c'){a==='u'?inks.pop():inks=[];inkSave();inkDraw()}else{R.tool=a;V.querySelectorAll('[data-f=tool]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.a===a))}}
@@ -451,7 +453,7 @@ document.addEventListener('input',e=>{
   if(!id)return;
   const notes=r?WR:N,value=e.target.value;
   if(value.trim())notes[id]=value;else delete notes[id];
-  save(r?'gc.r':'gc.n',notes);
+  save(r?'gc.r':'gc.n',notes);if(r){const c=e.target.closest('.wr-field')?.querySelector('.wr-cnt');if(c)c.textContent=`${value.length} / 120`}
 });
 document.addEventListener('keydown',e=>{
   if(location.hash!=='#s'||!S||!$('.dock')||$('dialog[open]')||e.metaKey||e.ctrlKey||e.target.closest('textarea,input,.xt-scroll'))return;const id=S.qs[S.i],dg=/^Digit([1-5])$/.exec(e.code)?.[1];
