@@ -5,12 +5,12 @@ const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const mm=s=>`${Math.floor(s/60)}:${String(Math.floor(s)%60).padStart(2,'0')}`;
 const mg=y=>y.endsWith('m'),yl=y=>y.endsWith('x')?y.slice(0,4)+' 추가채용':mg(y)?y.slice(0,4)+' 민간경력자':y;
 const TAGS=['지문을 잘못 읽음','발문 방향이 뒤집힘','확신한 뒤에도 계속 읽음','남은 선지를 안 읽음','지문 밖 추측','조건문 방향 혼동','표나 도표를 안 채움','읽는 데 시간 초과','조건 정리에 시간 초과','계산 실수','몰랐던 내용','비슷한 개념과 헷갈림'];
-let IX,Q={},P={},S=load('gc.s',null),A=load('gc.a',[]),B=load('gc.b',{}),X=load('gc.x',[]),H=load('gc.h',[]),N=load('gc.n',{}),O=load('gc.o',{}),Y=load('gc.y',{}),ST=load('gc.t',{}),LK=[],LQ={},tick=0;
+let IX,Q={},P={},S=load('gc.s',null),A=load('gc.a',[]),B=load('gc.b',{}),X=load('gc.x',[]),H=load('gc.h',[]),N=load('gc.n',{}),WR=load('gc.r',{}),O=load('gc.o',{}),Y=load('gc.y',{}),ST=load('gc.t',{}),LK=[],LQ={},tick=0;
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
-function save(k,v){if(/^gc\.[abxhnoyt]$/.test(k)){clearTimeout(save.t);save.t=setTimeout(bak,1500)}try{localStorage.setItem(k,JSON.stringify(v))}catch{say('저장 공간이 찼습니다. 기록 화면에서 내보낸 뒤 비워 주세요.')}}
-const all=()=>({v:1,a:A,b:B,x:X,h:H,n:N,o:O,y:Y,t:ST});
-async function bak(){const d=await db;if(d&&(A.length||X.length||Object.keys(N).length))d.transaction('ink','readwrite').objectStore('ink').put(all(),'_bak')}
-async function restore(){if(A.length||H.length||X.length)return;const j=await inkGet('_bak');if(!j.a)return;A=j.a;B=j.b;X=j.x;H=j.h;N=j.n;O=j.o;Y=j.y;ST=j.t||ST;look();for(const [k,v] of Object.entries({a:A,b:B,x:X,h:H,n:N,o:O,y:Y,t:ST}))save('gc.'+k,v);if(A.length)say('지워진 기록을 기기 안 사본에서 되살렸습니다.')}
+function save(k,v){if(/^gc\.[abxhnoryt]$/.test(k)){clearTimeout(save.t);save.t=setTimeout(bak,1500)}try{localStorage.setItem(k,JSON.stringify(v))}catch{say('저장 공간이 찼습니다. 기록 화면에서 내보낸 뒤 비워 주세요.')}}
+const all=()=>({v:1,a:A,b:B,x:X,h:H,n:N,r:WR,o:O,y:Y,t:ST});
+async function bak(){const d=await db;if(d&&(A.length||X.length||Object.keys(N).length||Object.keys(WR).length))d.transaction('ink','readwrite').objectStore('ink').put(all(),'_bak')}
+async function restore(){if(A.length||H.length||X.length)return;const j=await inkGet('_bak');if(!j.a)return;A=j.a;B=j.b;X=j.x;H=j.h;N=j.n;WR={...j.r,...WR};O=j.o;Y=j.y;ST=j.t||ST;look();for(const [k,v] of Object.entries({a:A,b:B,x:X,h:H,n:N,r:WR,o:O,y:Y,t:ST}))save('gc.'+k,v);if(A.length)say('지워진 기록을 기기 안 사본에서 되살렸습니다.')}
 const stale=()=>{const k=load('gc.bk',{d:0,n:0});return A.length-k.n>=30&&Date.now()-k.d>7*DAY};
 function say(t){const e=$('#say');e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),2600)}
 // 첫 실행에서는 서비스 워커가 준비되기 전에 해설을 받을 수 있다.
@@ -40,7 +40,7 @@ const sure=a=>a&&!a.ok&&a.c===3;
 const dueSet=()=>{const w=wrongSet(),s=left.s,L=last(),t=day(Date.now());return w.filter(k=>!L[k]||day(L[k].d+[1,7,21][Math.min(s[k],2)]*DAY)<=t).sort((a,b)=>!!sure(L[b])-!!sure(L[a])||(L[a]?.d||0)-(L[b]?.d||0))};
 const pace=q=>SUB[Q[q].s][2]*60/25,est=l=>hm(l.reduce((t,q)=>t+pace(q),0));
 const CF=[[3,'확실'],[2,'애매'],[1,'찍음']],FS=[15,16,18,20],LH=[1.6,1.8,2];
-function look(){const e=document.documentElement;e.style.setProperty('--fs',FS[ST.fs??1]+'px');e.style.setProperty('--lh',LH[ST.lh??1]);ST.th?e.dataset.th=ST.th:delete e.dataset.th;document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=(ST.th?ST.th==='dark':i)?'#201519':'#f8e6e2')}
+function look(){const e=document.documentElement,fs=FS[ST.fs??1];e.style.setProperty('--fs',fs+'px');e.style.setProperty('--paper-width',fs/FS[1]*100+'%');e.style.setProperty('--lh',LH[ST.lh??1]);ST.th?e.dataset.th=ST.th:delete e.dataset.th;document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=(ST.th?ST.th==='dark':i)?'#201519':'#f8e6e2')}
 look();
 /* 남은 날이 있는 시험만. 1차 기본값은 2027년 PSAT 기본 시험일 */
 const exams=()=>[['1차 PSAT',ST.d1??'2027-07-10',['eon','ja','sang']],['2차',ST.d2||'',['hun','hbl','hhk','eco']]].map(([n,d,s])=>({n,s,k:d?Math.round((day(new Date(d+'T00:00'))-day(Date.now()))/DAY):-1})).filter(x=>x.k>=0);
@@ -55,7 +55,7 @@ addEventListener('hashchange',()=>{$('dialog.pk')?.close();draw()});
 async function draw(){if(!IX)return;
   clearInterval(tick);const nw=fwd,y=fwd?0:pos[here()]||0;fwd=0;
   const [r,...a]=here().split('/'),tb=TB[r]||(nav.some(n=>n[0]===r)?r:(!nw&&tm[here()])||R.tb||'home'),me=++dn;R.tb=tm[here()]=tb;
-  if(nv&&r==='home'&&!draft())return location.reload();
+  if(updatePage(r))return location.reload();
   if(r!=='s'){if(since){lap();since=0}awake(0)}
   document.body.classList.toggle('solve',r==='s'||r==='ox');
   if(!$('#nav').firstChild)$('#nav').innerHTML=nav.map(n=>`<button data-go="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[1]}"/></svg>${n[2]}</button>`).join('');
@@ -65,7 +65,9 @@ async function draw(){if(!IX)return;
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go.startsWith('q/'))R.ls=[...new Set([...V.querySelectorAll('.li[data-go^="q/"]')].map(x=>x.dataset.go.slice(2)))];return go(g.dataset.go)}const f=e.target.closest('[data-f]');if(f&&F[f.dataset.f])F[f.dataset.f](f.dataset.a,f)});
 const li=(g,b,s,e='')=>`<button class="li" ${g}><span><b>${b}</b>${s?`<br><span class="s">${s}</span>`:''}</span><span class="e">${e}</span></button>`;
-const out=(d,e)=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)},draft=()=>R.pp&&Object.keys(R.pp.a).length;
+const out=(d,e)=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)},draft=()=>R.pp&&Object.keys(R.pp.a).length;
+const updateReady=()=>nv&&!S&&!draft()&&!$('dialog[open]');
+const updatePage=r=>updateReady()&&['home','res','oxset'].includes(r);
 /* 묻는 창. 누른 단추의 번호를 돌려주고 그냥 닫으면 0 */
 const ask=(t,p,...b)=>new Promise(ok=>{const d=document.createElement('dialog');let v=0;d.className='pk ask';d.tabIndex=-1;d.setAttribute('aria-label',t);d.setAttribute('aria-describedby','askp');d.innerHTML=`<h2>${E(t)}</h2><p id="askp">${E(p)}</p>${b.map((x,i)=>`<button class="b w ${i?'k':'p'}" data-v="${i+1}">${E(x)}</button>`).join('')}`;d.onclick=e=>{const x=e.target.closest('[data-v]');if(x)v=+x.dataset.v;if(x||out(d,e))d.close()};d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal();d.focus()});
 const doing=()=>{const n=Object.keys(S.picks).length;return `「${S.title}」 ${S.qs.length}문항 가운데 ${n}문항에 답했습니다. ${S.exam?'그만두면 고른 답이 지워집니다.':'그만둬도 채점한 문항은 기록에 남습니다.'}`};
@@ -79,7 +81,7 @@ const head=id=>{const q=Q[id];return `${yl(q.y)} ${SUB[q.s][0]} ${q.n}번`};
 const ql=(q,L)=>li(`data-go="q/${q.id}"`,E(q.t),`${head(q.id)} · ${E(q.b)}`,L[q.id]?(L[q.id].ok?'맞힘':'틀림'):'');
 const units=s=>IX.units[s].map(u=>({u,l:IX.q.filter(q=>q.s===s&&q.u===u&&mg(q.y)===isM(s))})).filter(u=>u.l.length);
 function weak(){const m={};for(const a of Object.values(last())){const q=Q[a.q];if(!q)continue;const k=q.s+'/'+q.u;m[k]??={s:q.s,u:q.u,n:0,k:0};m[k].n++;m[k].k+=a.ok?1:0}return Object.values(m).filter(x=>x.n>=2&&x.k<x.n).sort((a,b)=>a.k/a.n-b.k/b.n||b.n-a.n)}
-const img=id=>{const q=Q[id];return `<div class="paper" data-id="${id}"><div class="in"><img src="q/${id}.webp" width="${q.w}" height="${q.h}" alt="${head(id)} 문제"><canvas></canvas></div></div>`};
+const img=(id,withInk=true)=>{const q=Q[id];return `<div class="paper" data-id="${id}"><div class="in"><img src="q/${id}.webp" width="${q.w}" height="${q.h}" alt="${head(id)} 문제">${withInk?'<canvas></canvas>':''}</div></div>`};
 const lk=(u,t)=>`<a target="_blank" rel="noopener" href="https://www.law.go.kr/${u}">${t}</a>`;
 const law=b=>E(b)
   .replace(/(?:「([^」]+)」|([가-힣·]+(?:법|법률|시행령|시행규칙)))\s*(제\d+조(?:의\d+)?)/g,(m,a,d,c)=>lk(`법령/${encodeURIComponent((a||d).replace(/\s/g,''))}/${encodeURIComponent(c)}`,m))
@@ -94,7 +96,7 @@ const clip=(q,e)=>{
   const y1=e.span?100*e.span[1]/m.h:Math.min(100,Math.max(...B.map(b=>b[1]+b[3]))+pad),h=y1-y0;
   const marks=(e.w?[]:B).map(([x,y,w,t],i)=>`<i class="${!e.span&&i<e.k?'r':''}" style="left:${x-.6}%;width:${w+1.2}%;top:${(y-y0)*100/h}%;height:${t*100/h}%"></i>`).join('');
   const label=e.k?'표와 그림':'지문';
-  return `<div class="evidence">${e.k?`<p class="q">${FN(e.q)}</p>`:''}
+  return `<div class="evidence">${e.k?`<p class="q">${FN(marks?short(e.q):e.q)}</p>`:''}
     <button type="button" class="zoom" data-f="zoom" aria-expanded="false">크게 보기</button>
     <div class="paper clip" role="img" aria-label="${label}: ${E(e.q)}"><div class="in" style="aspect-ratio:${m.w}/${m.h*h/100}"><img src="q/${q.id}.webp" alt="" loading="lazy" style="top:${-y0*100/h}%">${marks}</div></div></div>`;
 };
@@ -104,7 +106,15 @@ const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${
 const ruling=k=>{const l=LW?.p?.[k];return l?`<details class="ev"><summary>판결문 보기</summary>${l.map(([n,d,t])=>`<div class="lw"><b>${n.includes('헌')?'헌법재판소':'대법원'} ${E(n)}</b><p>${E(t)}</p><p class="s">${d.slice(0,4)}. ${+d.slice(4,6)}. ${+d.slice(6)}. 법제처 판결문</p></div>`).join('')}</details>`:''};
 const statute=b=>{const l=LW?.b[b];if(!l)return'';return `<details class="ev"><summary>조문 보기</summary>${l.map(([k,h])=>{const a=LW.a[k],[n]=k.split('|'),T=a.t,hn=t=>{const c=t.codePointAt(0);return c>=9312&&c<=9331?c-9311:0};let cur=0;const L=T.slice(1).map(t=>{const x=hn(t);if(x)cur=x;return{t,h:cur}}),on=x=>h.includes(x.h)&&x.h,long=T.join('').length>900&&h.length&&L.some(on);return `<div class="lw"><b>${E(n)} ${E(T[0])}</b>${(long?L.filter(on):L).map(x=>`<p${on(x)&&!long?' class="on"':''}>${E(x.t)}</p>`).join('')}<p class="s">${a.d.slice(0,4)}. ${+a.d.slice(4,6)}. ${+a.d.slice(6)}. 시행 조문${long?` 가운데 제${h.join('·')}항`:''}</p></div>`}).join('')}</details>`};
 /* 4,472 같은 수가 줄 끝에서 쪼개지지 않게 묶음 */
-const FN=s=>E(s).replace(/\d[\d,.]*[\d%]/g,'<span class="n">$&</span>');
+// 색칠한 표가 바로 아래 보이면 이름표에서 되풀이되는 표 제목을 뺀다
+const short=s=>s.split(' / ').map(x=>{const a=x.split(' · ');return a.length>2&&a[0].length>8?a.slice(1).join(' · '):x}).join(' / ');
+// 숫자와 「착한도시(국내)」 같은 괄호 낱말은 한 줄에 붙여 둔다
+const FN=s=>E(s).replace(/[^\s()（）\[\]&;]{0,6}[(（\[][^\s()（）\[\]&;]{1,7}[)）\]]?|\d[\d,.]*[\d%]/g,'<span class="n">$&</span>');
+function tableScroll(tb){
+  const head=tb.head.map(x=>`<th scope="col">${FN(x)}</th>`).join('');
+  const rows=tb.rows.map(row=>`<tr>${row.map((x,i)=>i?`<td${String(x??'').length>13?' class="l"':''}>${FN(x)}</td>`:`<th scope="row"><span>${FN(x)}</span></th>`).join('')}</tr>`).join('');
+  return `<div class="scroll xt-scroll" tabindex="0" role="region" aria-label="정리표"><table class="xt"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function expl(q){
   const h=hist(q.id),a=h.at(-1),bogi=!/^[①-⑤]/.test(q.opts[0]?.o||'①'),m=Q[q.id],bs=[...new Set(q.opts.map(o=>o.b||''))],one=q.opts.length>1&&bs.length===1&&bs[0],pk=a?.p?CN[a.p-1]:'',ac=q.ans?CN[q.ans-1]:'';
   /* 틀렸으면 고른 답과 정답을 가르는 선지를 맨 앞에 놓음 */
@@ -113,11 +123,12 @@ function expl(q){
   return `<div class="ans">${a?`<div class="vd ${a.ok?'good':'bad'}"><b>${a.ok?'맞혔습니다':'틀렸습니다'}</b><span>${a.ok?'':pk?`고른 답 <b>${pk}</b>`:'답 안 함'} 공식 정답 <b>${ac||'없음(모두 정답 처리)'}</b></span></div>${a.s?`<p class="s">걸린 시간 ${mm(a.s)} · 시험 기준 ${mm(pace(q.id))}</p>`:''}${sure(a)?'<p class="note">확실하다고 고른 답이 틀렸습니다. 이런 문항은 풀이를 본 뒤에도 다시 틀리기 쉬워 하루 뒤와 이레 뒤와 3주 뒤에 나옵니다.</p>':a.ok&&a.h&&a.c?`<p class="s">${a.c===1?'찍어서':'애매한데'} 맞힌 문항이라 다시 볼 문항에 넣었습니다.</p>`:''}`:`<p>공식 정답은 <b>${ac||'없음(모두 정답 처리)'}</b>입니다.</p>`}
   ${h.length>1?`<p class="s">지금까지 ${h.length}번 풀었습니다. ${h.map(x=>`${new Date(x.d).getMonth()+1}/${new Date(x.d).getDate()} ${x.p?CN[x.p-1]:'답 안 함'} ${x.ok?'맞힘':'틀림'}`).join(' · ')}</p>`:''}
   <h3>풀이</h3><p>${FN(q.why)}</p>${q.key?`<p class="note">${FN(q.key)}</p>`:''}${q.chg?`<p class="note"><b>지금 법과 다른 점</b><br>${FN(q.chg)}</p>`:''}${q.tip?`<p class="note"><b>다음에 이런 문항을 만나면</b><br>${FN(q.tip.replace(/[^.?!]$/,'$&.'))}</p>`:''}
-  ${q.tb?`<h3>${FN(q.tb.cap)}</h3><div class="scroll"><table class="xt"><tr>${q.tb.head.map(x=>`<th>${FN(x)}</th>`).join('')}</tr>${q.tb.rows.map(r=>`<tr>${r.map(x=>`<td${x.length>13?' class="l"':''}>${FN(x)}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
+  ${q.tb?`<h3>${FN(q.tb.cap)}</h3><button type="button" class="ib xt-zoom" data-f="table" aria-haspopup="dialog">표 크게 보기</button>${tableScroll(q.tb)}`:''}
   <h3>${bogi?'보기':'선지'}마다 따져 보기</h3>${cut}<ul class="os">${os.map(o=>`<li${hot(o)&&a&&!a.ok?' class="my"':''}><b>${FN(o.o)}</b> ${q.vals?'':`<span class="${o.c?'good':'bad'}">${o.c?'맞는':'틀린'} ${bogi?'보기':'선지'}</span> `}${o.o===pk?'<span class="tag">고른 답</span> ':''}${o.o===ac?'<span class="tag">정답</span> ':''}${o.t?`<span class="ot">${FN(o.t)}</span>`:''}${FN(o.w)}${o.r?` <span class="tag">${FN(o.r)}</span>`:''}${o.b&&!one?`<br><span class="s">${law(o.b)}</span>${statute(o.b)}`:''}${ruling(q.id+o.o)}${evs(q,o,hot(o)&&a&&!a.ok)}${o.t?`<br><button class="ib kp" data-f="opt" data-a="${q.id}/${o.o}" aria-pressed="${!!O[q.id+'/'+o.o]}">${O[q.id+'/'+o.o]?'모아 둔 선지':'이 선지 모아 두기'}</button>`:''}</li>`).join('')}</ul>${one?`<p class="s">근거: ${law(one)}</p>${statute(one)}`:''}
   <h3>푸는 순서</h3><ol>${q.steps.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>${q.quick?`<h3>셈을 줄이는 길</h3><ol>${q.quick.map(s=>`<li>${FN(s)}</li>`).join('')}</ol>`:''}
   ${q.ev?.length&&!q.opts.some(o=>o.e)?`<h3>지문 근거</h3>${q.ev.map(x=>`<p>“${FN(x)}”</p>`).join('')}`:''}${q.sink?`<p class="s">시간이 새는 곳: ${FN(q.sink)}</p>`:''}
   ${a?.ok?`<button class="c" data-f="hz" data-a="${q.id}" aria-pressed="${!!a.h}">맞혔지만 헷갈렸음</button>`:''}${a&&!a.ok?`<h3>왜 틀렸나요</h3><div class="row wrap" style="margin-bottom:12px">${TAGS.map(t=>`<button class="c" data-f="tag" data-a="${q.id}|${t}" aria-pressed="${a.g===t}">${t}</button>`).join('')}</div>`:''}
+  ${a&&(!a.ok||WR[q.id])?`<label>틀린 이유<textarea data-r="${q.id}" rows="2" maxlength="120">\n${E(WR[q.id])}</textarea></label>`:''}
   ${same(q)}
   <h3>내 메모</h3><textarea data-n="${q.id}" rows="2" aria-label="내 메모" placeholder="다음에 볼 말을 적어 두세요">${E(N[q.id])}</textarea>
   <p class="s">${E(m.u)} · ${E(m.b)} · 난도 ${q.dif}(AI가 풀면서 매긴 값)</p><button class="ib kp" data-f="odd" data-a="${q.id}" aria-pressed="${!!Y[q.id]}">${Y[q.id]?'풀이가 이상하다고 표시함':'풀이가 이상하면 표시하기'}</button></div>`;
@@ -153,9 +164,10 @@ const R={
     V.innerHTML=`<button class="ib" data-go="solve">← 풀기</button><h1>조건 골라 풀기</h1><h2>과목</h2>${ch('s',subs(),M.s)}${M.s.some(exC)?`<h2>시험</h2>${ch('x',[['7','7급'],['m','민간경력자'],['a','둘 다']],M.x)}`:''}<h2>어떤 문항</h2>${ch('w',[['new','안 푼 것'],['bad','지난번에 틀린 것'],['un','헷갈린 것'],['slow','오래 걸린 것'],['all','모두']],M.w)}<h2>몇 문항</h2>${ch('n',[[10,'10'],[20,'20'],[25,'25'],[40,'40']],M.n)}<h2>방식</h2>${ch('e',[[0,'한 문항씩 채점'],[1,'시험처럼']],M.e)}<p>${l.length?`조건에 맞는 문항은 ${l.length}개입니다.${M.e?` ${n}문항을 ${est(pk)} 안에 풉니다.`:''}`:'조건에 맞는 문항이 없습니다. 과목을 더하거나 다른 조건을 골라 주세요.'}</p><button class="b p w" data-f="mkgo" ${n?'':'disabled'}>${n}문항 풀기</button>`;
   },
   set(){
-    const o=(k,l,d)=>chips('st',l.map(([v,t])=>[k+'|'+v,t]),k+'|'+(ST[k]??d));
+    const o=(k,l,d)=>chips('st',l.map(([v,t])=>[k+'|'+v,t]),k+'|'+(ST[k]??d));
+    const sample=S?.qs[S.i]||IX.q.find(q=>q.s===sf)?.id;
     V.innerHTML=`<button class="ib" data-f="back">← 뒤로</button><h1>설정</h1><h2>시험일</h2><div class="box"><label class="row sp">1차 PSAT<input type="date" data-d="d1" value="${ST.d1??'2027-07-10'}"></label><label class="row sp">2차${ST.d2?'':'<span class="s" style="margin-left:auto">아직 안 정함</span>'}<input type="date" data-d="d2" value="${ST.d2||''}"></label><p class="s">2027년 PSAT 기본 시험일은 7월 10일입니다. 날짜를 비우면 남은 날을 보이지 않습니다.</p></div>
-    <h2>풀이 글자</h2>${o('fs',[[0,'작게'],[1,'보통'],[2,'크게'],[3,'아주 크게']],1)}<h2>줄 간격</h2>${o('lh',[[0,'좁게'],[1,'보통'],[2,'넓게']],1)}<div class="box ans"><p>풀이 글은 이 크기로 보입니다. 시험지 그림은 풀이 화면의 「크게」로 따로 키웁니다.</p></div>
+    <h2>글자 크기</h2>${o('fs',[[0,'작게'],[1,'보통'],[2,'크게'],[3,'아주 크게']],1)}${sample?img(sample,false):''}<h2>줄 간격</h2>${o('lh',[[0,'좁게'],[1,'보통'],[2,'넓게']],1)}<div class="box ans"><p>풀이 글은 이 크기와 줄 간격으로 보입니다.</p></div>
     <h2>화면 밝기</h2>${o('th',[['','기기 따라'],['light','밝게'],['dark','어둡게']],'')}<h2>시험 때 진도 막대</h2>${o('pc',[[1,'보이기'],[0,'숨기기']],1)}<p class="s">채워진 만큼이 답한 문항이고 세로선이 지금쯤 와 있어야 할 자리입니다.</p>
     <h2>알아 두면 빠른 조작</h2><div class="box"><p>답 번호를 길게 누르면 그 선지를 지웁니다. 한 번 더 길게 누르면 되돌립니다.</p><p>시험지를 옆으로 밀면 이전 문항이나 다음 문항으로 갑니다. 필기나 크게 보기를 켠 동안에는 넘어가지 않습니다.</p><p>시계를 누르면 숨깁니다. 시험이 5분 남으면 다시 나옵니다.</p>${matchMedia('(hover:hover)').matches?'<p>키보드는 숫자로 고르고 Shift와 숫자로 지웁니다. Q W E는 확실과 애매와 찍음입니다.</p>':''}</div>`;
     V.querySelectorAll('[data-d]').forEach(e=>e.onchange=()=>{ST[e.dataset.d]=e.value;save('gc.t',ST);const s=e.parentNode.querySelector('.s');if(s)s.hidden=!!e.value});
@@ -242,7 +254,7 @@ const R={
     const show=()=>{
       const z=l[i];
       if(!z){document.body.classList.remove('solve');V.innerHTML=`<h1>다 풀었습니다</h1><p>${l.length}개 가운데 ${k}개를 맞혔습니다. 틀린 선지는 다음에 먼저 나옵니다.</p><div class="row"><button class="b p" data-f="again">이어서 20개</button><button class="b" data-go="oxset">단원 고르기</button></div>`;return}
-      V.innerHTML=`<div class="top"><button class="ib" data-go="oxset" aria-label="그만하기">✕</button><span class="t">${i+1} / ${l.length}</span><span class="s">${yl(z.q.y)}</span></div><p class="s">${E(z.q.u)}</p><div class="box ox">${E(z.o.t)}</div><div id="oa"></div><div class="dock"><div class="picks"><button data-o="1">맞다</button><button data-o="0">틀리다</button></div></div>`;
+      V.innerHTML=`<div class="top"><button class="ib" data-go="oxset" aria-label="그만하기">✕</button><span class="t">${i+1} / ${l.length}</span><span class="s">${yl(z.q.y)}</span></div><p class="s">${E(z.q.u)}</p><p class="ox">${FN(z.o.t)}</p><div id="oa"></div><div class="dock"><div class="picks"><button data-o="1">맞다</button><button data-o="0">틀리다</button></div></div>`;
       V.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
         const y=b.dataset.o==='1',ok=y===z.o.c;k+=ok;X=X.filter(x=>x.k!==z.k);X.push({k:z.k,ok,d:Date.now()});save('gc.x',X);
         $('#oa').innerHTML=`<div class="box ans"><p><b class="${ok?'good':'bad'}">${ok?'맞혔습니다.':'틀렸습니다.'}</b> ${z.o.c?'맞는':'틀린'} 문장입니다.</p><p>${E(z.o.w)}</p>${z.o.b?`<p class="s">${law(z.o.b)}</p>`:''}<p class="s">${head(z.q.id)} ${E(z.o.o)}</p><button class="ib kp" data-f="opt" data-a="${z.k}" aria-pressed="${!!O[z.k]}">${O[z.k]?'모아 둔 선지':'이 선지 모아 두기'}</button></div>`;
@@ -276,7 +288,7 @@ function mkList(){const M=R.mm,L=last(),f={new:a=>!a||!a.p&&!a.ok,bad:a=>a&&!a.o
 let wl=null;async function awake(on){try{if(!on){const w=wl;wl=null;return void await w?.release()}if(wl||document.hidden||!navigator.wakeLock)return;const w=await navigator.wakeLock.request('screen');if(wl||document.hidden||here()!=='s'||!$('#ck'))return void w.release();wl=w;w.onrelease=()=>{if(wl===w)wl=null}}catch{wl=null}}
 /* 풀이 */
 const BIG=[['100%','크게'],['130%','더 크게'],['165%','원래대로']];R.big=load('gc.big',0);
-const size=()=>{const p=$('.paper');if(p){p.classList.toggle('big',R.big>0);p.firstElementChild.style.width=BIG[R.big][0]}};
+const size=()=>{const p=$('.paper[data-id]');if(p)p.firstElementChild.style.width=R.big?BIG[R.big][0]:''};
 let since=0;
 const put=r=>{H.push({title:S.title,exam:S.exam?1:0,s:S.s,d:Date.now(),sec:r.reduce((a,x)=>a+x.s,0),qs:r.map(({q,p,ok,s,k,f,fk,p2,ok2,x})=>({q,p,ok,s,k,f,fk,p2,ok2,x}))});save('gc.h',H)}
 const rows=()=>S&&!S.exam?S.qs.filter(q=>S.done[q]).map(q=>hist(q).at(-1)):[],keep=(l=rows())=>{if(l.length)put(l)};
@@ -328,15 +340,26 @@ const F={
     if(on){
       const mark=box.querySelector('i');
       box.tabIndex=0;
-      box.scrollLeft=mark.offsetLeft+(mark.offsetWidth-box.clientWidth)/2;
+      if(mark)box.scrollLeft=mark.offsetLeft+(mark.offsetWidth-box.clientWidth)/2;
     }else{
       box.removeAttribute('tabindex');
       box.scrollLeft=0;
     }
   },
+  table(_,b){
+    const d=document.createElement('dialog');
+    d.className='pk xt-view';
+    d.setAttribute('aria-label','정리표');
+    d.innerHTML='<div class="row sp"><span class="s">정리표</span><button class="ib" autofocus>닫기</button></div>';
+    d.append(b.nextElementSibling.cloneNode(true));
+    d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};
+    d.onclose=()=>{d.remove();if(b.isConnected)b.focus()};
+    document.body.append(d);
+    d.showModal();
+  },
   ex(a){ex7=a;save('gc.ex',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
   sf(a){sf=a;save('gc.sf',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
-  os(a){R.os=a;draw()},ts(a){R.ts=a;const y=scrollY;draw().then(()=>scrollTo(0,y))},nb(a){if(a)go('q/'+a,1)},back(){history.back()},again(){draw()},
+  os(a){R.os=a;draw()},ts(a){R.ts=a;const y=scrollY;draw().then(()=>scrollTo(0,y))},nb(a){if(a)go('q/'+a,1)},back(){history.back()},again(){if(updateReady())return location.reload();draw()},
   st(a){const [k,v]=a.split('|');set(k,v&&!isNaN(v)?+v:v);look();const y=scrollY;draw().then(()=>scrollTo(0,y))},
   mkc(a){const [k,v]=a.split('|'),M=R.mm;if(k==='s')M.s=M.s.includes(v)?M.s.filter(x=>x!==v):[...M.s,v];else M[k]=k==='w'||k==='x'?v:+v;const y=scrollY;draw().then(()=>scrollTo(0,y))},
   mkgo(){const M=R.mm,l=R.mq;start(M.s.length===1?`${SUB[M.s[0]][0]} 골라 풀기`:'골라 풀기',l,M.e?{exam:1,lim:l.reduce((t,q)=>t+pace(q),0)}:{})},
@@ -374,7 +397,7 @@ const F={
   omrx(a){S.i=+a;save('gc.s',S);solveView();scrollTo(0,0)},
   mk(_,b){const id=S.qs[S.i];S.mk[id]?delete S.mk[id]:S.mk[id]=1;if(!S.exam){S.mk[id]?B[id]=1:delete B[id];save('gc.b',B)}save('gc.s',S);b.setAttribute('aria-pressed',!!S.mk[id])},
   big(_,b){R.big=(R.big+1)%3;save('gc.big',R.big);size();b.textContent=BIG[R.big][1];inkDraw()},
-  peek(){const id=S?.qs[S.i];if(!id)return;const d=document.createElement('dialog');d.className='pk';d.setAttribute('aria-label',head(id)+' 문제');d.innerHTML=`<div class="row sp"><span class="s">${head(id)}</span><button class="ib" autofocus>닫기</button></div><div class="paper"><div class="in"><img src="q/${id}.webp" alt="${head(id)} 문제"></div></div>`;d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()},
+  peek(){const id=S?.qs[S.i];if(!id)return;const d=document.createElement('dialog');d.className='pk';d.setAttribute('aria-label',head(id)+' 문제');d.innerHTML=`<div class="row sp"><span class="s">${head(id)}</span><button class="ib" autofocus>닫기</button></div><div class="paper" data-id="${id}"><div class="in"><img src="q/${id}.webp" alt="${head(id)} 문제"></div></div>`;d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()},
   quit(){lap();since=0;go('home');say('풀던 자리를 저장했습니다.')},
   async end(){
     if(S.exam&&!S.rv)return endView();return F.fin();
@@ -394,7 +417,7 @@ const F={
     const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);tp?say('파일이 내려받아졌는지 확인해 주세요.'):ok()},
   imp(){const f=$('#fi');f.onchange=async()=>{try{
     const j=JSON.parse(await f.files[0].text()),k=new Set(A.map(a=>a.q+a.d));if(!Array.isArray(j.a))throw 0;
-    const n=j.a.filter(a=>Q[a.q]&&!k.has(a.q+a.d));A=[...A,...n].sort((x,y)=>x.d-y.d);Object.assign(B,j.b||{});N={...j.n,...N};O={...j.o,...O};Y={...j.y,...Y};if(j.t&&typeof j.t==='object'){ST={...j.t,...ST};save('gc.t',ST);look()}save('gc.n',N);save('gc.o',O);save('gc.y',Y);
+    const n=j.a.filter(a=>Q[a.q]&&!k.has(a.q+a.d));A=[...A,...n].sort((x,y)=>x.d-y.d);Object.assign(B,j.b||{});N={...j.n,...N};WR={...j.r,...WR};save('gc.r',WR);O={...j.o,...O};Y={...j.y,...Y};if(j.t&&typeof j.t==='object'){ST={...j.t,...ST};save('gc.t',ST);look()}save('gc.n',N);save('gc.o',O);save('gc.y',Y);
     const xs=new Set(X.map(x=>x.k));X=[...X,...(j.x||[]).filter(x=>!xs.has(x.k))];if(j.i){const d=await db;if(d)for(const [k,v] of Object.entries(j.i))if(Q[k]&&Array.isArray(v)&&!(await inkGet(k)).length)d.transaction('ink','readwrite').objectStore('ink').put(v,k);iid=null}const hs=new Set(H.map(h=>h.d));H=[...H,...(j.h||[]).filter(h=>!hs.has(h.d))].sort((x,y)=>x.d-y.d);
     save('gc.a',A);save('gc.b',B);save('gc.x',X);save('gc.h',H);await draw();say(`푼 기록 ${n.length}개를 더했습니다.`)}catch{say('이 앱에서 쓰는 기록 파일이 아닙니다. 파일을 다시 골라 주세요.')}};f.click()},
   pen(_,b){const p=$('.paper'),on=!p.classList.contains('ink');p.classList.toggle('ink',on);b.setAttribute('aria-pressed',on);$('#pt').innerHTML=on?`<div class="row wrap" style="margin-bottom:8px">${[['p','펜'],['h','형광펜'],['e','지우개'],['u','되돌리기'],['c','모두 지우기']].map(([k,t])=>`<button class="c" data-f="tool" data-a="${k}" aria-pressed="${k===(R.tool||'p')}">${t}</button>`).join('')}</div>`:''},
@@ -420,9 +443,16 @@ async function ink(){
   c.onpointerup=c.onpointercancel=()=>{if(cur||er){cur=null;er=0;inkSave()}};
 }
 addEventListener('resize',inkDraw);
-document.addEventListener('input',e=>{const k=e.target.dataset?.n;if(k){const v=e.target.value;v.trim()?N[k]=v:delete N[k];save('gc.n',N)}});
+document.addEventListener('input',e=>{
+  const {n,r}=e.target.dataset||{};
+  const id=r||n;
+  if(!id)return;
+  const notes=r?WR:N,value=e.target.value;
+  if(value.trim())notes[id]=value;else delete notes[id];
+  save(r?'gc.r':'gc.n',notes);
+});
 document.addEventListener('keydown',e=>{
-  if(location.hash!=='#s'||!S||!$('.dock')||$('dialog[open]')||e.metaKey||e.ctrlKey||e.target.closest('textarea,input'))return;const id=S.qs[S.i],dg=/^Digit([1-5])$/.exec(e.code)?.[1];
+  if(location.hash!=='#s'||!S||!$('.dock')||$('dialog[open]')||e.metaKey||e.ctrlKey||e.target.closest('textarea,input,.xt-scroll'))return;const id=S.qs[S.i],dg=/^Digit([1-5])$/.exec(e.code)?.[1];
   if(e.repeat&&!e.key.startsWith('Arrow'))return;
   if(e.shiftKey&&dg){if(!S.done[id]&&+dg<=SUB[Q[id].s][1])F.del(dg)}
   else if(/^[1-5]$/.test(e.key)&&!S.done[id]&&+e.key<=SUB[Q[id].s][1])F.pick(e.key);
@@ -439,16 +469,16 @@ V.addEventListener('contextmenu',e=>{const b=pb(e);if(!b)return;e.preventDefault
 V.addEventListener('click',e=>{if(skip&&e.detail&&pb(e)===skip)e.stopPropagation();skip=0},true);
 /* 시험지를 옆으로 밀어 넘기기 */
 let sw=null;
-V.addEventListener('touchstart',e=>{const p=e.target.closest('.paper[data-id]'),t=e.touches[0];sw=here()==='s'&&p&&!p.classList.contains('ink')&&!R.big&&e.touches.length===1&&(visualViewport?.scale||1)<1.05&&t.clientX>24&&t.clientX<innerWidth-24?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
+V.addEventListener('touchstart',e=>{const p=e.target.closest('.paper[data-id]'),t=e.touches[0];sw=here()==='s'&&p&&!p.classList.contains('ink')&&p.scrollWidth<=p.clientWidth&&e.touches.length===1&&(visualViewport?.scale||1)<1.05&&t.clientX>24&&t.clientX<innerWidth-24?[t.clientX,t.clientY,Date.now()]:null},{passive:true});
 V.addEventListener('touchend',e=>{if(!sw||e.touches.length)return;const t=e.changedTouches[0],x=t.clientX-sw[0],y=t.clientY-sw[1],n=Date.now()-sw[2];sw=null;if(Math.abs(x)>80&&Math.abs(y)<40&&n<600)F.mv(x<0?1:-1)},{passive:true});
 V.addEventListener('touchmove',e=>{if(sw&&Math.abs(e.touches[0].clientY-sw[1])>=40)sw=null},{passive:true});
 V.addEventListener('touchcancel',()=>sw=null);
 Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('data/link.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([j,k])=>{IX=j;for(const q of j.q)Q[q.id]=q;LK=k;LK.forEach((g,i)=>g.i.forEach(z=>(LQ[z[0]]??=[]).push(i)));if(S&&!S.qs.every(q=>Q[q]))S=null;return restore().catch(()=>{}).then(draw)}).catch(e=>{console.error(e);V.innerHTML='<h1>문제를 불러오지 못했습니다</h1><p>인터넷에 연결한 뒤 앱을 다시 열어 주세요.</p>'});
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* 새 판이 오면 오늘 화면에서 갈아 끼움 */
-if('serviceWorker'in navigator&&location.protocol!=='file:'){const w=navigator.serviceWorker,get=()=>w.controller;let had=get();w.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});w.addEventListener('controllerchange',()=>{const o=had;had=get();if(!o){
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const w=navigator.serviceWorker,get=()=>w.controller;let had=get();w.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S&&!draft()&&here().split('/')[0]!=='ox')g.update().catch(()=>{})})).catch(()=>{});w.addEventListener('controllerchange',()=>{const o=had;had=get();if(!o){
   // 처음 연 문제 그림도 인터넷 없이 다시 볼 수 있도록 한 번 저장한다.
   const seen=new Set([...V.querySelectorAll('.paper[data-id] img')].map(i=>i.src));
   for(const src of seen)fetch(src).catch(()=>{});
   return;
-}nv=1;if(IX&&here()==='home'&&!$('dialog[open]')&&!draft())location.reload()})}
+}nv=1;if(IX&&updatePage(here().split('/')[0]))location.reload()})}
