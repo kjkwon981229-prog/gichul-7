@@ -98,7 +98,7 @@ const clip=(q,e)=>{
   const label=e.k?'표와 그림':'지문';
   return `<div class="evidence">${e.k?`<p class="q">${FN(marks?short(e.q):e.q)}</p>`:''}
     <button type="button" class="zoom" data-f="zoom" aria-expanded="false">크게 보기</button>
-    <div class="paper clip" role="img" aria-label="${label}: ${E(e.q)}"><div class="in" style="aspect-ratio:${m.w}/${m.h*h/100}"><img src="q/${q.id}.webp" alt="" loading="lazy" style="top:${-y0*100/h}%">${marks}</div></div></div>`;
+    <div class="paper clip" role="img" aria-label="${label}: ${E(e.q)}"><div class="in" style="aspect-ratio:${m.w}/${m.h*h/100}"><img src="q/${q.id}.webp" alt="" style="top:${-y0*100/h}%">${marks}</div></div></div>`;
 };
 const evs=(q,o,op)=>o.e?.length?`<details class="ev"${op?' open':''}><summary>${o.e.some(e=>e.k)?'자료에서':'지문에서'} 근거 보기</summary>${o.e.map(e=>clip(q,e)).join('')}</details>`:'';
 /* 조문 원문. 해설이 짚은 항은 색을 칠하고 긴 조문은 그 항만 보임 */
@@ -109,7 +109,7 @@ const statute=b=>{const l=LW?.b[b];if(!l)return'';return `<details class="ev"><s
 // 색칠한 표가 바로 아래 보이면 이름표에서 되풀이되는 표 제목을 뺀다
 const short=s=>s.split(' / ').map(x=>{const a=x.split(' · ');return a.length>2&&a[0].length>8?a.slice(1).join(' · '):x}).join(' / ');
 // 숫자와 「착한도시(국내)」 같은 괄호 낱말은 한 줄에 붙여 둔다
-const FN=s=>E(s).replace(/[^\s()（）\[\]&;]{0,6}[(（\[][^\s()（）\[\]&;]{1,7}[)）\]]?|\d[\d,.]*[\d%]/g,'<span class="n">$&</span>');
+const FN=s=>E(s).replace(/\S{17,}/g,t=>t.replace(/(\d[+×÷=])(?=[\d(])/g,'$1\u200b')).replace(/[^\s()（）\[\]&;]{0,6}[(（\[][^\s()（）\[\]&;]{1,7}[)）\]]?|\d[\d,.]*[\d%]/g,'<span class="n">$&</span>');
 function tableScroll(tb){
   const head=tb.head.map(x=>`<th scope="col">${FN(x)}</th>`).join('');
   const rows=tb.rows.map(row=>`<tr>${row.map((x,i)=>i?`<td${String(x??'').length>13?' class="l"':''}>${FN(x)}</td>`:`<th scope="row"><span>${FN(x)}</span></th>`).join('')}</tr>`).join('');
@@ -349,13 +349,13 @@ const F={
   table(_,b){
     const d=document.createElement('dialog');
     d.className='pk xt-view';
-    d.setAttribute('aria-label','정리표');
-    d.innerHTML='<div class="row sp"><span class="s">정리표</span><button class="ib" autofocus>닫기</button></div>';
+    d.setAttribute('aria-label','정리표');d.tabIndex=-1;
+    d.innerHTML='<div class="row sp"><span class="s">정리표</span><button class="ib">닫기</button></div>';
     d.append(b.nextElementSibling.cloneNode(true));
     d.onclick=e=>{if(out(d,e)||e.target.closest('button'))d.close()};
     d.onclose=()=>{d.remove();if(b.isConnected)b.focus()};
     document.body.append(d);
-    d.showModal();
+    d.showModal();d.focus();
   },
   ex(a){ex7=a;save('gc.ex',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
   sf(a){sf=a;save('gc.sf',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
@@ -443,6 +443,8 @@ async function ink(){
   c.onpointerup=c.onpointercancel=()=>{if(cur||er){cur=null;er=0;inkSave()}};
 }
 addEventListener('resize',inkDraw);
+/* 자판이 올라와 적는 칸을 가리면 보이는 자리 가운데로 옮김 */
+window.visualViewport?.addEventListener('resize',()=>{const e=document.activeElement,v=visualViewport;if(e?.tagName!=='TEXTAREA'||v.height>innerHeight-120)return;const r=e.getBoundingClientRect(),b=v.offsetTop+v.height;if(r.bottom>b-64||r.top<v.offsetTop)scrollBy(0,r.top+r.height/2-v.offsetTop-v.height/2+20)});
 document.addEventListener('input',e=>{
   const {n,r}=e.target.dataset||{};
   const id=r||n;
