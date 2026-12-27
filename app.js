@@ -219,7 +219,7 @@ const R={
   async q(id){
     await needv([id]);const q=full(id),h=hist(id),l=R.ls||[],i=l.indexOf(id),nb=(k,t,n)=>`<button class="ib ar" data-f="nb" data-a="${l[k]||''}" aria-label="${n}" ${l[k]?'':'disabled'}>${t}</button>`;
     V.innerHTML=`<div class="row sp"><button class="ib" data-f="back">← 뒤로</button><button class="ib" data-f="bm" data-a="${id}" aria-pressed="${!!B[id]}">${B[id]?'다시 풀 목록에서 빼기':'다시 풀 목록에 넣기'}</button></div><div class="row sp"><h1>${head(id)}</h1>${i>=0&&l.length>1?`<span class="row nb">${nb(i-1,'‹','목록의 이전 문항')}<span class="s">${i+1} / ${l.length}</span>${nb(i+1,'›','목록의 다음 문항')}</span>`:''}</div>${h.length?'':`<p class="s">아직 풀지 않은 문항입니다. 답을 낸 뒤에 풀이가 열립니다.</p><button class="b p w" data-f="one" data-a="${id}" style="margin:4px 0 12px">이 문항 풀기</button>`}
-    ${h.length?`<div class="two"><div>${img(id)}</div><div class="side"><button class="b w" data-f="one" data-a="${id}" style="margin:12px 0">다시 풀기</button><div class="box">${expl(q)}</div>${l[i+1]?`<button class="b p w" data-f="nb" data-a="${l[i+1]}">목록의 다음 문항</button>`:''}</div></div>`:`<div class="one">${img(id)}</div>`}`;ink();
+    ${h.length?`<div class="two"><div>${img(id)}</div><div class="side"><button class="b w" data-f="one" data-a="${id}" style="margin:12px 0">다시 풀기</button><div class="box">${expl(q)}</div>${l[i+1]?`<button class="b p w" data-f="nb" data-a="${l[i+1]}">목록의 다음 문항</button>`:''}</div></div>`:`<div class="one">${img(id)}</div>`}`;hint();ink();
   },
   async s(){if(!S)return go('home');await needv(S.qs);if(!S)return go('home');solveView()},
   res(i){
@@ -316,7 +316,7 @@ function solveView(){
   <div class="${d?'two':'one'}"><div>${img(id)}</div>${d?`<div class="side"><div class="box" style="margin-top:12px">${expl(q)}</div></div>`:''}</div>
   <div class="dock">${S.exam||d?'':`<div class="cf" id="cf" ${S.picks[id]?'':'hidden'}><span class="s">얼마나 확실한가요</span>${CF.map(([k,t])=>`<button data-f="cf" data-a="${k}" aria-pressed="${S.cf?.[id]===k}">${t}</button>`).join('')}</div>`}<div class="row">${d?'<button class="b k pq" data-f="peek">문제 보기</button>':`<div class="picks" role="group" aria-label="답 고르기">${[...Array(n)].map((_,i)=>`<button data-f="pick" data-a="${i+1}" class="${del.includes(i+1)?'x':''}" aria-label="${i+1}번${del.includes(i+1)?' 지움':''}" aria-pressed="${S.picks[id]===i+1}">${CN[i]}</button>`).join('')}</div>`}
   ${S.exam||d?(nx?'<button class="b p gx" data-f="mv" data-a="1">다음</button>':`<button class="b p gx" data-f="${S.rv?'fin':'end'}">${S.rv?'채점하기':S.exam?'답안 내기':'끝내기'}</button>`):`<button class="b p gx" data-f="mark" ${S.picks[id]?'':'disabled'}>채점</button>`}</div></div>`;
-  size();ink();clearInterval(tick);
+  size();hint();ink();clearInterval(tick);
   const ck=()=>{const e=$('#ck');if(!e||!S)return clearInterval(tick);if(S.rv){e.textContent='다시 보기';return}const t=total()+(since&&!S.done[S.qs[S.i]]?(Date.now()-since)/1000:0),l=S.exam?S.lim-t:t;const hd=ST.hc&&!(S.exam&&l<=300),b=$('#pc');e.textContent=hd?'시계 보기':l<0?'+'+mm(-l):mm(l);e.setAttribute('aria-label',hd?'시계 보기':`${S.exam?'남은':'걸린'} 시간 ${e.textContent}. 누르면 숨깁니다`);if(b){const g=Math.min(1,t/S.lim),v=Object.keys(S.picks).length/S.qs.length;b.firstElementChild.style.width=v*100+'%';b.lastElementChild.style.left=g*100+'%';b.classList.toggle('lt',(g-v)*S.qs.length>=2)}if(S.exam&&l<=300&&l>0&&S.lim>900&&!S.w5){S.w5=1;say('5분 남았습니다.')}if(S.exam&&!nx)$('#un').textContent=` · 빈 답 ${S.qs.length-Object.keys(S.picks).length}개`;if(S.exam&&l<0&&!S.over){S.over=1;say('시간이 다 됐습니다. 이어서 풀면 넘긴 시간까지 잽니다.')}};
   solveView.ck=ck;ck();tick=setInterval(ck,1000);if(!d&&(ST.tp||0)<2){set('tp',(ST.tp||0)+1);say(PICK_HINT)}
   if(S.i+1<S.qs.length)new Image().src=`q/${S.qs[S.i+1]}.webp`;
@@ -445,6 +445,9 @@ async function ink(){
   c.onpointerup=c.onpointercancel=()=>{if(cur||er){cur=null;er=0;inkSave()}};
 }
 addEventListener('resize',inkDraw);
+/* 표가 화면에 다 들어오면 밀라는 안내를 숨김 */
+function hint(){V.querySelectorAll('.xt-hint').forEach(p=>{const s=p.nextElementSibling;p.hidden=s.scrollWidth<=s.clientWidth+1})}
+addEventListener('resize',hint);document.fonts?.addEventListener?.('loadingdone',hint);
 /* 자판이 올라와 적는 칸을 가리면 보이는 자리 가운데로 옮김 */
 window.visualViewport?.addEventListener('resize',()=>{const e=document.activeElement,v=visualViewport;if(e?.tagName!=='TEXTAREA'||v.height>innerHeight-120)return;const r=e.getBoundingClientRect(),b=v.offsetTop+v.height;if(r.bottom>b-64||r.top<v.offsetTop)scrollBy(0,r.top+r.height/2-v.offsetTop-v.height/2+20)});
 document.addEventListener('input',e=>{
