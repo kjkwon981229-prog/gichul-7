@@ -3,7 +3,7 @@ const SUB={eon:['언어논리',5,60],ja:['자료해석',5,60],sang:['상황판�
 const CN='①②③④⑤',$=s=>document.querySelector(s),V=$('#v');
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mm=s=>`${Math.floor(s/60)}:${String(Math.floor(s)%60).padStart(2,'0')}`;
-const mg=y=>y.endsWith('m'),yl=y=>y.endsWith('x')?y.slice(0,4)+' 추가채용':mg(y)?y.slice(0,4)+' 민간경력자':y;
+const mg=y=>y.endsWith('m'),jb=y=>y.endsWith('j'),kd=y=>mg(y)?'m':jb(y)?'j':'7',yl=y=>y.endsWith('x')?y.slice(0,4)+' 추가채용':jb(y)?y.slice(0,4)+' 지방직':mg(y)?y.slice(0,4)+' 민간경력자':y;
 const TAGS=['지문을 잘못 읽음','발문 방향이 뒤집힘','확신한 뒤에도 계속 읽음','남은 선지를 안 읽음','지문 밖 추측','조건문 방향 혼동','표나 도표를 안 채움','읽는 데 시간 초과','조건 정리에 시간 초과','계산 실수','몰랐던 내용','비슷한 개념과 헷갈림'];
 let IX,Q={},P={},S=load('gc.s',null),A=load('gc.a',[]),B=load('gc.b',{}),X=load('gc.x',[]),H=load('gc.h',[]),N=load('gc.n',{}),WR=load('gc.r',{}),O=load('gc.o',{}),Y=load('gc.y',{}),ST=load('gc.t',{}),LK=[],LQ={},tick=0;
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
@@ -71,17 +71,17 @@ const updatePage=r=>updateReady()&&['home','res','oxset'].includes(r);
 /* 묻는 창. 누른 단추의 번호를 돌려주고 그냥 닫으면 0 */
 const ask=(t,p,...b)=>new Promise(ok=>{const d=document.createElement('dialog');let v=0;d.className='pk ask';d.tabIndex=-1;d.setAttribute('aria-label',t);d.setAttribute('aria-describedby','askp');d.innerHTML=`<h2>${E(t)}</h2><p id="askp">${E(p)}</p>${b.map((x,i)=>`<button class="b w ${i?'k':'p'}" data-v="${i+1}">${E(x)}</button>`).join('')}`;d.onclick=e=>{const x=e.target.closest('[data-v]');if(x)v=+x.dataset.v;if(x||out(d,e))d.close()};d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal();d.focus()});
 const doing=()=>{const n=Object.keys(S.picks).length;return `「${S.title}」 ${S.qs.length}문항 가운데 ${n}문항에 답했습니다. ${S.exam?'그만두면 고른 답이 지워집니다.':'그만둬도 채점한 문항은 기록에 남습니다.'}`};
-let sf=load('gc.sf','eon'),ex7=load('gc.ex','7');
-const psat=s=>s==='eon'||s==='ja'||s==='sang',isM=s=>ex7==='m'&&psat(s)&&IX.papers.some(p=>p.s===s&&mg(p.y)),exC=s=>psat(s)&&IX.papers.some(p=>p.s===s&&mg(p.y))?chips('ex',[['7','7급'],['m','민간경력자']],isM(s)?'m':'7'):'';
+let sf=load('gc.sf','eon'),ex7=load('gc.ex','7'),exj=load('gc.ej','7');
+const psat=s=>s==='eon'||s==='ja'||s==='sang',has=(s,k)=>IX.papers.some(p=>p.s===s&&kd(p.y)===k),kx=s=>psat(s)?(ex7==='m'&&has(s,'m')?'m':'7'):exj==='j'&&has(s,'j')?'j':'7',exC=s=>psat(s)?(has(s,'m')?chips('ex',[['7','7급'],['m','민간경력자']],kx(s)):''):has(s,'j')?chips('ex',[['g','국가직'],['j','지방직']],kx(s)==='j'?'j':'g'):'';
 const chips=(f,l,v)=>`<div class="row wrap" style="margin:12px 0">${l.map(([k,t])=>`<button class="c" data-f="${f}" data-a="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const subs=()=>Object.entries(SUB).map(([k,v])=>[k,v[0]]);
-const pn=k=>IX.q.filter(q=>q.p===k).length,pm=p=>pn(p.k)*SUB[p.s][2]/25,old=y=>!mg(y)&&+y.slice(0,4)<2021;/* 2020년까지 7급 2차는 20문항 20분 */
+const pn=k=>IX.q.filter(q=>q.p===k).length,pm=p=>pn(p.k)*SUB[p.s][2]/25,old=y=>!mg(y)&&(jb(y)||+y.slice(0,4)<2021);/* 2020년까지 국가직 2차와 모든 지방직은 20문항 20분 */
 const whole=l=>l.length>9&&l.every(x=>pk(x.q)===pk(l[0].q))&&l.length===pn(pk(l[0].q));
-const papersOf=(s,m=isM(s))=>IX.papers.filter(p=>p.s===s&&mg(p.y)===m);
+const papersOf=(s,m=kx(s))=>IX.papers.filter(p=>p.s===s&&kd(p.y)===m);
 const pl=(p,L)=>{const d=IX.q.filter(q=>q.p===p.k&&L[q.id]).length;return li(`data-go="p/${p.k}"`,`${yl(p.y)} ${SUB[p.s][0]}`,`${p.d} · ${p.b}책형 · ${pm(p)}분`,d?`${d} / ${pn(p.k)} 풂`:'')};
 const head=id=>{const q=Q[id];return `${yl(q.y)} ${SUB[q.s][0]} ${q.n}번`};
 const ql=(q,L)=>li(`data-go="q/${q.id}"`,E(q.t),`${head(q.id)} · ${E(q.b)}`,L[q.id]?(L[q.id].ok?'맞힘':'틀림'):'');
-const units=s=>IX.units[s].map(u=>({u,l:IX.q.filter(q=>q.s===s&&q.u===u&&mg(q.y)===isM(s))})).filter(u=>u.l.length);
+const units=s=>IX.units[s].map(u=>({u,l:IX.q.filter(q=>q.s===s&&q.u===u&&kd(q.y)===kx(s))})).filter(u=>u.l.length);
 function weak(){const m={};for(const a of Object.values(last())){const q=Q[a.q];if(!q)continue;const k=q.s+'/'+q.u;m[k]??={s:q.s,u:q.u,n:0,k:0};m[k].n++;m[k].k+=a.ok?1:0}return Object.values(m).filter(x=>x.n>=2&&x.k<x.n).sort((a,b)=>a.k/a.n-b.k/b.n||b.n-a.n)}
 const img=(id,withInk=true)=>{const q=Q[id];return `<div class="paper" data-id="${id}"><div class="in"><img src="q/${id}.webp" width="${q.w}" height="${q.h}" alt="${head(id)} 문제">${withInk?'<canvas></canvas>':''}</div></div>`};
 const lk=(u,t)=>`<a target="_blank" rel="noopener" href="https://www.law.go.kr/${u}">${t}</a>`;
@@ -158,12 +158,12 @@ const R={
   },
   solve(){
     const L=last();
-    V.innerHTML=`<h1>풀기</h1><p class="s">회차를 고른 뒤 시험처럼 풀지 한 문항씩 풀지 정합니다.</p>${chips('sf',subs(),sf)}${exC(sf)}<div class="box">${li('data-go="mk"','조건 골라 풀기','안 푼 것이나 틀린 것이나 오래 걸린 것만 모읍니다')}${li('data-f="mix" data-a="weak"','약한 유형 섞어 풀기',`${SUB[sf][0]}에서 많이 틀린 유형 셋을 섞어 10문항을 냅니다`)}</div><div class="cols"><div><h2>${isM(sf)?'민간경력자 회차':'회차'}</h2>${isM(sf)?'<p class="s">5급과 7급 민간경력자를 뽑은 PSAT입니다. 7급 진도에는 넣지 않습니다.</p>':''}<div class="box">${papersOf(sf).map(p=>pl(p,L)).join('')}</div></div>
+    V.innerHTML=`<h1>풀기</h1><p class="s">회차를 고른 뒤 시험처럼 풀지 한 문항씩 풀지 정합니다.</p>${chips('sf',subs(),sf)}${exC(sf)}<div class="box">${li('data-go="mk"','조건 골라 풀기','안 푼 것이나 틀린 것이나 오래 걸린 것만 모읍니다')}${li('data-f="mix" data-a="weak"','약한 유형 섞어 풀기',`${SUB[sf][0]}에서 많이 틀린 유형 셋을 섞어 10문항을 냅니다`)}</div><div class="cols"><div><h2>${{m:'민간경력자 회차',j:'지방직 7급 회차'}[kx(sf)]||'회차'}</h2>${{m:'<p class="s">5급과 7급 민간경력자를 뽑은 PSAT입니다. 7급 진도에는 넣지 않습니다.</p>',j:'<p class="s">지방공무원 7급 공개채용 시험입니다. 국가직 진도에는 넣지 않습니다.</p>'}[kx(sf)]||''}<div class="box">${papersOf(sf).map(p=>pl(p,L)).join('')}</div></div>
     <div><h2>유형별로 풀기</h2><p class="s">한 문항씩 바로 채점합니다.</p><div class="box">${units(sf).map(u=>li(`data-f="unit" data-a="${sf}/${E(u.u)}"`,E(u.u),'',`${u.l.filter(q=>L[q.id]).length} / ${u.l.length}`)).join('')}</div></div></div>`;
   },
   mk(){
-    const M=R.mm??={s:[sf],w:'new',n:10,e:0,x:isM(sf)?'m':'7'},l=mkList(),pk=R.mq=shuf(l).slice(0,M.n),n=pk.length,ch=(k,o,v)=>`<div class="row wrap" style="margin:4px 0 12px">${o.map(([a,b])=>`<button class="c" data-f="mkc" data-a="${k}|${a}" aria-pressed="${Array.isArray(v)?v.includes(a):v===a}">${b}</button>`).join('')}</div>`;
-    V.innerHTML=`<button class="ib" data-go="solve">← 풀기</button><h1>조건 골라 풀기</h1><h2>과목</h2>${ch('s',subs(),M.s)}${M.s.some(exC)?`<h2>시험</h2>${ch('x',[['7','7급'],['m','민간경력자'],['a','둘 다']],M.x)}`:''}<h2>어떤 문항</h2>${ch('w',[['new','안 푼 것'],['bad','지난번에 틀린 것'],['un','헷갈린 것'],['slow','오래 걸린 것'],['all','모두']],M.w)}<h2>몇 문항</h2>${ch('n',[[10,'10'],[20,'20'],[25,'25'],[40,'40']],M.n)}<h2>방식</h2>${ch('e',[[0,'한 문항씩 채점'],[1,'시험처럼']],M.e)}<p>${l.length?`조건에 맞는 문항은 ${l.length}개입니다.${M.e?` ${n}문항을 ${est(pk)} 안에 풉니다.`:''}`:'조건에 맞는 문항이 없습니다. 과목을 더하거나 다른 조건을 골라 주세요.'}</p><button class="b p w" data-f="mkgo" ${n?'':'disabled'}>${n}문항 풀기</button>`;
+    const M=R.mm??={s:[sf],w:'new',n:10,e:0,x:psat(sf)?kx(sf):'7',z:psat(sf)?'7':kx(sf)},l=mkList(),pk=R.mq=shuf(l).slice(0,M.n),n=pk.length,ch=(k,o,v)=>`<div class="row wrap" style="margin:4px 0 12px">${o.map(([a,b])=>`<button class="c" data-f="mkc" data-a="${k}|${a}" aria-pressed="${Array.isArray(v)?v.includes(a):v===a}">${b}</button>`).join('')}</div>`;
+    V.innerHTML=`<button class="ib" data-go="solve">← 풀기</button><h1>조건 골라 풀기</h1><h2>과목</h2>${ch('s',subs(),M.s)}${M.s.some(s=>has(s,'m'))?`<h2>1차 시험</h2>${ch('x',[['7','7급'],['m','민간경력자'],['a','둘 다']],M.x)}`:''}${M.s.some(s=>has(s,'j'))?`<h2>2차 시험</h2>${ch('z',[['7','국가직'],['j','지방직'],['a','둘 다']],M.z)}`:''}<h2>어떤 문항</h2>${ch('w',[['new','안 푼 것'],['bad','지난번에 틀린 것'],['un','헷갈린 것'],['slow','오래 걸린 것'],['all','모두']],M.w)}<h2>몇 문항</h2>${ch('n',[[10,'10'],[20,'20'],[25,'25'],[40,'40']],M.n)}<h2>방식</h2>${ch('e',[[0,'한 문항씩 채점'],[1,'시험처럼']],M.e)}<p>${l.length?`조건에 맞는 문항은 ${l.length}개입니다.${M.e?` ${n}문항을 ${est(pk)} 안에 풉니다.`:''}`:'조건에 맞는 문항이 없습니다. 과목을 더하거나 다른 조건을 골라 주세요.'}</p><button class="b p w" data-f="mkgo" ${n?'':'disabled'}>${n}문항 풀기</button>`;
   },
   set(){
     const o=(k,l,d)=>chips('st',l.map(([v,t])=>[k+'|'+v,t]),k+'|'+(ST[k]??d));
@@ -186,8 +186,8 @@ const R={
     V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const [q,n]=b.dataset.m.split('|');D.a[q]===+n?delete D.a[q]:D.a[q]=+n;b.parentNode.querySelectorAll('button').forEach((c,i)=>c.setAttribute('aria-pressed',D.a[q]===i+1))});
   },
   day(){
-    const ys=[...new Set(IX.papers.map(p=>p.y))],y2=ys.filter(y=>!mg(y)&&!old(y)),y0=ys.filter(y=>old(y)&&['hun','hbl','hhk','eco'].every(s=>IX.papers.some(p=>p.y===y&&p.s===s))),y1=ys.filter(y=>['eon','ja','sang'].every(s=>IX.papers.some(p=>p.y===y&&p.s===s)));
-    V.innerHTML=`<button class="ib" data-go="home">← 오늘</button><h1>전 과목 한 번에</h1><p class="s">과목을 이어서 풀고 과목마다 맞힌 수를 봅니다. 중간에 나가도 이어서 풀 수 있습니다.</p><h2>1차 75문항 180분</h2><div class="box">${y1.map(y=>li(`data-f="all" data-a="${y}|1"`,yl(y),'언어논리와 상황판단과 자료해석')).join('')}</div><h2>2차 100문항 100분</h2><div class="box">${y2.map(y=>li(`data-f="all" data-a="${y}|2"`,yl(y),'헌법과 행정법과 행정학과 경제학')).join('')}</div>${y0.length?`<h2>2020년까지 2차 80문항 80분</h2><div class="box">${y0.map(y=>li(`data-f="all" data-a="${y}|2"`,yl(y),'헌법과 행정법과 행정학과 경제학')).join('')}</div>`:''}`;
+    const ys=[...new Set(IX.papers.map(p=>p.y))],y2=ys.filter(y=>!mg(y)&&!old(y)),y0=ys.filter(y=>old(y)&&!jb(y)&&['hun','hbl','hhk','eco'].every(s=>IX.papers.some(p=>p.y===y&&p.s===s))),yj=ys.filter(y=>jb(y)&&['hun','hbl','hhk','eco'].every(s=>IX.papers.some(p=>p.y===y&&p.s===s))),y1=ys.filter(y=>['eon','ja','sang'].every(s=>IX.papers.some(p=>p.y===y&&p.s===s)));
+    V.innerHTML=`<button class="ib" data-go="home">← 오늘</button><h1>전 과목 한 번에</h1><p class="s">과목을 이어서 풀고 과목마다 맞힌 수를 봅니다. 중간에 나가도 이어서 풀 수 있습니다.</p><h2>1차 75문항 180분</h2><div class="box">${y1.map(y=>li(`data-f="all" data-a="${y}|1"`,yl(y),'언어논리와 상황판단과 자료해석')).join('')}</div><h2>2차 100문항 100분</h2><div class="box">${y2.map(y=>li(`data-f="all" data-a="${y}|2"`,yl(y),'헌법과 행정법과 행정학과 경제학')).join('')}</div>${y0.length?`<h2>2020년까지 2차 80문항 80분</h2><div class="box">${y0.map(y=>li(`data-f="all" data-a="${y}|2"`,yl(y),'헌법과 행정법과 행정학과 경제학')).join('')}</div>`:''}${yj.length?`<h2>지방직 2차 80문항 80분</h2><div class="box">${yj.map(y=>li(`data-f="all" data-a="${y}|2"`,yl(y),'헌법과 행정법과 행정학과 경제학')).join('')}</div>`:''}`;
   },
   again(){
     const w=wrongSet(),d=dueSet(),L=last(),m=left(),mw=twice();
@@ -207,15 +207,15 @@ const R={
   map(){
     const ys=papersOf(sf).map(p=>p.y).reverse(),U=units(sf),L=last();
     V.innerHTML=`<h1>출제 지도</h1><p class="s">회차마다 어떤 유형이 몇 문항 나왔는지 봅니다. 유형을 누르면 문항 목록이 나옵니다.</p><input type="search" id="sr" placeholder="소재나 쟁점으로 찾기" aria-label="소재나 쟁점으로 찾기"><div id="so"></div>${chips('sf',subs(),sf)}${exC(sf)}
-    ${isM(sf)?'':`<div class="box">${li(`data-go="iss/${sf}"`,'되풀이된 쟁점',`${SUB[sf][0]}에서 여러 번 나온 것끼리 묶었습니다`,LK.filter(g=>g.s===sf).length+'개')}</div>`}<div class="scroll"><table><tr><th>유형</th>${ys.map(y=>`<th>${y.slice(2,4)}${y.endsWith('x')?'추':''}</th>`).join('')}<th>합</th></tr>${U.map(u=>`<tr><td><button data-go="unit/${sf}/${E(u.u)}">${E(u.u)}</button></td>${ys.map(y=>{const n=u.l.filter(q=>q.y===y).length;return `<td class="${n?'':'z'}">${n||'·'}</td>`}).join('')}<td><b>${u.l.length}</b></td></tr>`).join('')}</table></div>
-    <h2>자주 나온 함정</h2><p class="s">${isM(sf)?'민간경력자 ':''}${SUB[sf][0]}의 틀린 선지와 틀린 보기를 센 값입니다.</p><div class="box">${(IX.traps[isM(sf)?sf+'m':sf]||[]).slice(0,8).map(([t,n],i,l)=>`<div style="padding:6px 0"><div class="row sp"><span>${E(t)}</span><span class="s">${n}번</span></div><div class="bar"><i style="width:${n/l[0][1]*100}%"></i></div></div>`).join('')}</div>`;
+    ${kx(sf)!=='7'?'':`<div class="box">${li(`data-go="iss/${sf}"`,'되풀이된 쟁점',`${SUB[sf][0]}에서 여러 번 나온 것끼리 묶었습니다`,LK.filter(g=>g.s===sf).length+'개')}</div>`}<div class="scroll"><table><tr><th>유형</th>${ys.map(y=>`<th>${y.slice(2,4)}${y.endsWith('x')?'추':''}</th>`).join('')}<th>합</th></tr>${U.map(u=>`<tr><td><button data-go="unit/${sf}/${E(u.u)}">${E(u.u)}</button></td>${ys.map(y=>{const n=u.l.filter(q=>q.y===y).length;return `<td class="${n?'':'z'}">${n||'·'}</td>`}).join('')}<td><b>${u.l.length}</b></td></tr>`).join('')}</table></div>
+    <h2>자주 나온 함정</h2><p class="s">${{m:'민간경력자 ',j:'지방직 '}[kx(sf)]||''}${SUB[sf][0]}의 틀린 선지와 틀린 보기를 센 값입니다.</p><div class="box">${(IX.traps[sf+(kx(sf)==='7'?'':kx(sf))]||[]).slice(0,8).map(([t,n],i,l)=>`<div style="padding:6px 0"><div class="row sp"><span>${E(t)}</span><span class="s">${n}번</span></div><div class="bar"><i style="width:${n/l[0][1]*100}%"></i></div></div>`).join('')}</div>`;
     $('#sr').oninput=e=>{
       const t=e.target.value.trim().replace(/\s/g,''),l=t.length<2?[]:IX.q.filter(q=>(q.t+q.b+q.u).replace(/\s/g,'').includes(t));
       $('#so').innerHTML=t.length<2?'':`<div class="box" style="margin-top:12px">${l.length?`<p class="s">${l.length}문항${l.length>40?' 가운데 40문항만 보입니다':''}</p>`:''}${l.slice(0,40).map(q=>ql(q,L)).join('')||'<p>찾는 말이 들어간 문항이 없습니다. 더 짧은 낱말로 찾아 보세요.</p>'}</div>`;
     };
   },
   unit(s,u){
-    const l=IX.q.filter(q=>q.s===s&&q.u===u&&mg(q.y)===isM(s)),L=last();
+    const l=IX.q.filter(q=>q.s===s&&q.u===u&&kd(q.y)===kx(s)),L=last();
     V.innerHTML=`<button class="ib" data-go="map">← 지도</button><h1>${E(u)}</h1><p class="s">${SUB[s][0]} ${l.length}문항</p>${exC(s)}<button class="b p w" data-f="unit" data-a="${s}/${E(u)}" style="margin:12px 0">10문항 풀기</button>${l.length>10?`<button class="b w" data-f="unitall" data-a="${s}/${E(u)}" style="margin:0 0 12px">${l.length}문항 끝까지 풀기</button>`:''}<div class="box">${l.map(q=>ql(q,L)).join('')}</div>`;
   },
   async q(id){
@@ -285,7 +285,7 @@ function habit(){
   const c=A.filter(a=>a.c&&Q[a.q]),f=A.filter(a=>a.f&&a.p),L=last(),z=Object.values(L).filter(a=>sure(a)&&Q[a.q]).reverse(),n=(l,g)=>l.filter(g).length;
   return `${c.length?`<h2>확실한 만큼 맞혔나</h2><div class="box"><table><tr><th>고를 때</th><th>푼 문항</th><th>맞힌 문항</th></tr>${CF.map(([k,t])=>`<tr><td>${t}</td><td>${n(c,a=>a.c===k)}</td><td>${n(c,a=>a.c===k&&a.ok)}</td></tr>`).join('')}</table></div>`:''}${z.length?`<h2>확실했는데 틀린 문항</h2><div class="box">${li('data-f="mix" data-a="sure"','이 문항만 풀기','',z.length+'문항')}${z.slice(0,5).map(a=>li(`data-go="q/${a.q}"`,E(Q[a.q].t),head(a.q))).join('')}</div>`:''}${f.length?`<h2>답을 바꾼 결과</h2><div class="box"><table><tr><th></th><th>문항</th></tr><tr><td>틀린 답을 고쳐 맞힘</td><td>${n(f,a=>a.ok)}</td></tr><tr><td>맞던 답을 고쳐 틀림</td><td>${n(f,a=>a.fk&&!a.ok)}</td></tr><tr><td>고쳤지만 그대로 틀림</td><td>${n(f,a=>!a.fk&&!a.ok)}</td></tr></table></div>`:''}`;
 }
-function mkList(){const M=R.mm,L=last(),f={new:a=>!a||!a.p&&!a.ok,bad:a=>a&&!a.ok,un:a=>a&&(a.h||a.k||a.c<3),slow:(a,q)=>a?.s>pace(q)*1.4,all:()=>1}[M.w];return IX.q.filter(q=>M.s.includes(q.s)&&(M.x==='a'||!psat(q.s)||mg(q.y)===(M.x==='m'))&&f(L[q.id],q.id)).map(q=>q.id)}
+function mkList(){const M=R.mm,L=last(),f={new:a=>!a||!a.p&&!a.ok,bad:a=>a&&!a.ok,un:a=>a&&(a.h||a.k||a.c<3),slow:(a,q)=>a?.s>pace(q)*1.4,all:()=>1}[M.w];return IX.q.filter(q=>M.s.includes(q.s)&&(x=>x==='a'||kd(q.y)===x)(psat(q.s)?M.x:M.z)&&f(L[q.id],q.id)).map(q=>q.id)}
 /* 화면 꺼짐 막기: 문제를 푸는 동안만 */
 let wl=null;async function awake(on){try{if(!on){const w=wl;wl=null;return void await w?.release()}if(wl||document.hidden||!navigator.wakeLock)return;const w=await navigator.wakeLock.request('screen');if(wl||document.hidden||here()!=='s'||!$('#ck'))return void w.release();wl=w;w.onrelease=()=>{if(wl===w)wl=null}}catch{wl=null}}
 /* 풀이 */
@@ -361,11 +361,11 @@ const F={
     document.body.append(d);
     d.showModal();d.focus();
   },
-  ex(a){ex7=a;save('gc.ex',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
+  ex(a){a==='g'||a==='j'?save('gc.ej',exj=a):save('gc.ex',ex7=a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
   sf(a){sf=a;save('gc.sf',a);const y=scrollY;draw().then(()=>scrollTo(0,y))},
   os(a){R.os=a;draw()},ts(a){R.ts=a;const y=scrollY;draw().then(()=>scrollTo(0,y))},nb(a){if(a)go('q/'+a,1)},back(){history.back()},again(){if(updateReady())return location.reload();draw()},
   st(a){const [k,v]=a.split('|');set(k,v&&!isNaN(v)?+v:v);look();const y=scrollY;draw().then(()=>scrollTo(0,y))},
-  mkc(a){const [k,v]=a.split('|'),M=R.mm;if(k==='s')M.s=M.s.includes(v)?M.s.filter(x=>x!==v):[...M.s,v];else M[k]=k==='w'||k==='x'?v:+v;const y=scrollY;draw().then(()=>scrollTo(0,y))},
+  mkc(a){const [k,v]=a.split('|'),M=R.mm;if(k==='s')M.s=M.s.includes(v)?M.s.filter(x=>x!==v):[...M.s,v];else M[k]='wxz'.includes(k)?v:+v;const y=scrollY;draw().then(()=>scrollTo(0,y))},
   mkgo(){const M=R.mm,l=R.mq;start(M.s.length===1?`${SUB[M.s[0]][0]} 골라 풀기`:'골라 풀기',l,M.e?{exam:1,lim:l.reduce((t,q)=>t+pace(q),0)}:{})},
   wk(i){const q=H[+i].qs.filter(x=>x&&Q[x.q]),o=new Set(q.map(x=>pk(x.q))),L=last(),l=weakIn(q).flatMap(u=>IX.q.filter(z=>z.s===u.s&&z.u===u.u&&!o.has(z.p)).sort((a,b)=>rank(L[a.id])-rank(L[b.id])).slice(0,4).map(z=>z.id));start('약한 유형 이어서',shuf(l).slice(0,10))},
   clk(){if(!S||S.rv)return;if(S.exam&&S.lim-total()-(Date.now()-since)/1000<=300)return say('5분 안으로 남으면 시계를 숨기지 않습니다.');set('hc',ST.hc?0:1);solveView.ck();},
@@ -390,7 +390,7 @@ const F={
   ycopy(){navigator.clipboard.writeText('7급 기출 앱에서 풀이가 이상한 문항: '+Object.keys(Y).map(k=>`${head(k)}(${k})${N[k]?' 메모: '+N[k]:''}`).join(' / ')).then(()=>say('복사했습니다.'),()=>say('복사하지 못했습니다. 브라우저의 붙여넣기 권한을 확인해 주세요.'))},
   tagrun(t){start(t,[...new Set(A.filter(a=>a.g===t&&Q[a.q]).map(a=>a.q))].slice(-20))},
   unitall(a){F.unit(a,null,999)},
-  unit(a,_,mx=10){const i=a.indexOf('/'),s=a.slice(0,i),u=a.slice(i+1),L=last(),l=IX.q.filter(q=>q.s===s&&q.u===u&&mg(q.y)===isM(s));l.sort((x,y)=>rank(L[x.id])-rank(L[y.id]));start(u,l.slice(0,mx).map(q=>q.id))},
+  unit(a,_,mx=10){const i=a.indexOf('/'),s=a.slice(0,i),u=a.slice(i+1),L=last(),l=IX.q.filter(q=>q.s===s&&q.u===u&&kd(q.y)===kx(s));l.sort((x,y)=>rank(L[x.id])-rank(L[y.id]));start(u,l.slice(0,mx).map(q=>q.id))},
   mix(a){if(a==='sure')return start('확실했는데 틀린 문항',Object.values(last()).filter(x=>sure(x)&&Q[x.q]).slice(-20).map(x=>x.q));if(a==='weak'){const L=last(),w=weak().filter(x=>x.s===sf).slice(0,3);if(!w.length)return say('같은 유형을 두 문항 넘게 풀고 틀린 것이 있어야 고를 수 있습니다.');return start(`${SUB[sf][0]} 약한 유형 섞기`,shuf(w.flatMap(u=>IX.q.filter(q=>q.s===u.s&&q.u===u.u).sort((x,y)=>rank(L[x.id])-rank(L[y.id])).slice(0,4).map(q=>q.id))).slice(0,10))}if(a==='twice')return start('두 번 이상 틀린 문항',twice().slice(0,20).map(x=>x[0]));if(a==='due')return start('오늘 다시 볼 문항',dueSet().slice(0,20));if(a==='wexam'){const l=shuf(wrongSet()).slice(0,20);return start('다시 볼 문항 시험지',l,{exam:1,multi:0,lim:l.reduce((t,q)=>t+SUB[Q[q].s][2]*60/25,0)})}if(a==='wrong')return start('틀린 문항 다시 풀기',shuf(wrongSet()).slice(0,20));const L=last();start(`${SUB[sf][0]} 안 푼 문항`,IX.q.filter(q=>q.s===sf&&!L[q.id]).slice(0,10).map(q=>q.id))},
   one(a){start(head(a),[a])},
   bm(a){B[a]?delete B[a]:B[a]=1;save('gc.b',B);draw()},
